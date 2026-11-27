@@ -1,0 +1,212 @@
+{
+  "nextAlimentoId": 13,
+  "nextPedidoId": 5,
+  "alimentos": [
+    {
+      "id": 1,
+      "nombre": "Caf\u00E9 con Leche",
+      "categoria": "Desayunos",
+      "descripcion": "Caf\u00E9 espresso reci\u00E9n molido con leche vaporizada",
+      "precio": 1.60,
+      "stock": 40,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 2,
+      "nombre": "Tostada con Tomate y Aceite",
+      "categoria": "Desayunos",
+      "descripcion": "Pan r\u00FAstico tostado con tomate natural y AOVE",
+      "precio": 2.10,
+      "stock": 24,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:31:43.5682241Z"
+    },
+    {
+      "id": 3,
+      "nombre": "Croissant a la Plancha",
+      "categoria": "Desayunos",
+      "descripcion": "Croissant de mantequilla reci\u00E9n hecho con mermelada",
+      "precio": 1.90,
+      "stock": 20,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 4,
+      "nombre": "Bocadillo de Tortilla",
+      "categoria": "Bocadillos",
+      "descripcion": "Bocadillo en barra artesanal de tortilla de patata",
+      "precio": 3.50,
+      "stock": 17,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:32:13.1423579Z"
+    },
+    {
+      "id": 5,
+      "nombre": "Bocadillo de Lomo y Queso",
+      "categoria": "Bocadillos",
+      "descripcion": "Lomo a la plancha con queso fundido en pan crujiente",
+      "precio": 4.20,
+      "stock": 13,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:29:58.6399197Z"
+    },
+    {
+      "id": 6,
+      "nombre": "S\u00E1ndwich Mixto",
+      "categoria": "Bocadillos",
+      "descripcion": "Jam\u00F3n cocido y queso fundido en pan de molde tostado",
+      "precio": 2.80,
+      "stock": 22,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 7,
+      "nombre": "Men\u00FA del D\u00EDa",
+      "categoria": "Platos",
+      "descripcion": "Primer plato, segundo plato, pan y bebida o postre",
+      "precio": 7.50,
+      "stock": 12,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 8,
+      "nombre": "Ensalada C\u00E9sar",
+      "categoria": "Platos",
+      "descripcion": "Lechuga romana, pollo a la plancha, picatostes y salsa C\u00E9sar",
+      "precio": 5.40,
+      "stock": 14,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 9,
+      "nombre": "Zumo de Naranja Natural",
+      "categoria": "Bebidas",
+      "descripcion": "Zumo reci\u00E9n exprimido (250 ml)",
+      "precio": 2.20,
+      "stock": 29,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:33:36.2709959Z"
+    },
+    {
+      "id": 10,
+      "nombre": "Botella de Agua Mineral",
+      "categoria": "Bebidas",
+      "descripcion": "Agua mineral natural fr\u00EDa (500 ml)",
+      "precio": 1.10,
+      "stock": 50,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 11,
+      "nombre": "Refresco de Cola",
+      "categoria": "Bebidas",
+      "descripcion": "Lata fr\u00EDa de 330 ml",
+      "precio": 1.80,
+      "stock": 35,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    },
+    {
+      "id": 12,
+      "nombre": "Tarta de Queso Casera",
+      "categoria": "Postres",
+      "descripcion": "Porci\u00F3n individual de tarta de queso al horno",
+      "precio": 3.20,
+      "stock": 10,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-27T14:28:58.7554284Z"
+    }
+  ],
+  "pedidos": [
+    {
+      "id": 1,
+      "numeroTicket": "PED-0001",
+      "nombreCliente": "Paquito",
+      "tipoCliente": "Alumno",
+      "identificador": "2B",
+      "notas": "Nota",
+      "estado": "Entregado",
+      "fechaCreacionUtc": "2026-11-27T14:29:58.6399197Z",
+      "fechaActualizacionUtc": "2026-11-27T14:31:06.7450181Z",
+      "items": [
+        {
+          "alimentoId": 5,
+          "nombreAlimento": "Bocadillo de Lomo y Queso",
+          "cantidad": 2,
+          "precioUnitario": 4.20,
+          "subtotal": 8.40
+        }
+      ],
+      "total": 8.40
+    },
+    {
+      "id": 2,
+      "numeroTicket": "PED-0002",
+      "nombreCliente": "mandarino",
+      "tipoCliente": "Profesor",
+      "identificador": "2B",
+      "notas": "gay",
+      "estado": "Pendiente",
+      "fechaCreacionUtc": "2026-11-27T14:31:43.5682241Z",
+      "fechaActualizacionUtc": "2026-11-27T14:31:43.5682241Z",
+      "items": [
+        {
+          "alimentoId": 2,
+          "nombreAlimento": "Tostada con Tomate y Aceite",
+          "cantidad": 1,
+          "precioUnitario": 2.10,
+          "subtotal": 2.10
+        }
+      ],
+      "total": 2.10
+    },
+    {
+      "id": 3,
+      "numeroTicket": "PED-0003",
+      "nombreCliente": "mandarino",
+      "tipoCliente": "Profesor",
+      "identificador": "2B",
+      "notas": null,
+      "estado": "Pendiente",
+      "fechaCreacionUtc": "2026-11-27T14:32:13.1423579Z",
+      "fechaActualizacionUtc": "2026-11-27T14:32:13.1423579Z",
+      "items": [
+        {
+          "alimentoId": 4,
+          "nombreAlimento": "Bocadillo de Tortilla",
+          "cantidad": 1,
+          "precioUnitario": 3.50,
+          "subtotal": 3.50
+        }
+      ],
+      "total": 3.50
+    },
+    {
+      "id": 4,
+      "numeroTicket": "PED-0004",
+      "nombreCliente": "222c",
+      "tipoCliente": "Profesor",
+      "identificador": "2B",
+      "notas": null,
+      "estado": "Pendiente",
+      "fechaCreacionUtc": "2026-11-27T14:33:36.2709959Z",
+      "fechaActualizacionUtc": "2026-11-27T14:33:36.2709959Z",
+      "items": [
+        {
+          "alimentoId": 9,
+          "nombreAlimento": "Zumo de Naranja Natural",
+          "cantidad": 1,
+          "precioUnitario": 2.20,
+          "subtotal": 2.20
+        }
+      ],
+      "total": 2.20
+    }
+  ]
+}
