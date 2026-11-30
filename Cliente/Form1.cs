@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Cliente.Models;
 using Cliente.Services;
+using Cliente.UI;
 
 namespace Cliente;
 
@@ -38,44 +39,48 @@ public partial class Form1 : Form
 
     private void ConstruirInterfaz(string urlInicial)
     {
-        Text = "Cafetería — Cliente de Pedidos (Alumnos y Profesores)";
+        Text = "100CIA café · UNEATLÁNTICO — Haz tu pedido";
         MinimumSize = new Size(1060, 680);
         Size = new Size(1240, 770);
         StartPosition = FormStartPosition.CenterScreen;
         Font = new Font("Segoe UI", 9.5f);
-        BackColor = Color.FromArgb(245, 247, 250);
+        BackColor = TemaAtlantico.FondoTop;
 
-        var header = new Panel { Dock = DockStyle.Top, Height = 68, BackColor = Color.FromArgb(36, 52, 71), Padding = new Padding(16, 10, 16, 10) };
-        var panelTitulos = new Panel { Dock = DockStyle.Left, Width = 460, BackColor = Color.Transparent };
-        panelTitulos.Controls.Add(new Label { Text = "Cafetería — Realizar Pedido", ForeColor = Color.White, Font = new Font("Segoe UI", 14f, FontStyle.Bold), AutoSize = true, Location = new Point(0, 2) });
-        panelTitulos.Controls.Add(new Label { Text = "Servicio REST para Alumnos y Profesores", ForeColor = Color.FromArgb(198, 212, 226), Font = new Font("Segoe UI", 9f), AutoSize = true, Location = new Point(2, 30) });
+        var header = TemaAtlantico.CrearHeaderDegradado(78);
+        var logoBox = TemaAtlantico.CrearLogoAtlantico();
+        var panelTitulos = new Panel { Dock = DockStyle.Left, Width = 440, BackColor = Color.Transparent, Padding = new Padding(10, 0, 0, 0) };
+        panelTitulos.Controls.Add(new Label { Text = "100CIA café · UNEATLÁNTICO", ForeColor = Color.White, Font = new Font("Segoe UI", 15f, FontStyle.Bold), AutoSize = true, Location = new Point(10, 4) });
+        panelTitulos.Controls.Add(new Label { Text = "Cafetería Universitaria · Pedidos para Alumnos y Profesores", ForeColor = Color.FromArgb(173, 210, 245), Font = new Font("Segoe UI", 9.5f), AutoSize = true, Location = new Point(12, 34) });
 
         var panelConexion = Flow(DockStyle.Right, 0, true);
-        panelConexion.Padding = new Padding(0, 10, 0, 0);
-        _txtServidorUrl = new TextBox { Text = urlInicial, Width = 215, Margin = new Padding(0, 4, 6, 0) };
-        _btnConectar = Btn("Conectar", Color.FromArgb(59, 130, 246), 92, 30);
+        panelConexion.Padding = new Padding(0, 12, 0, 0);
+        _txtServidorUrl = new TextBox { Text = urlInicial, Width = 195, Margin = new Padding(0, 4, 6, 0) };
+        _btnConectar = Btn("Conectar", Color.FromArgb(22, 82, 148), 92, 30);
         _btnConectar.Margin = new Padding(0, 2, 10, 0);
         _lblEstadoConexion = new Label
         {
             Text = "Sin conectar",
-            BackColor = Color.FromArgb(100, 116, 139),
+            BackColor = Color.FromArgb(51, 88, 130),
             ForeColor = Color.White,
             Font = new Font("Segoe UI", 9f, FontStyle.Bold),
             Size = new Size(125, 28),
             TextAlign = ContentAlignment.MiddleCenter,
             Margin = new Padding(0, 3, 0, 0)
         };
-        panelConexion.Controls.AddRange([Lbl("Servidor REST:", Color.White, 7), _txtServidorUrl, _btnConectar, _lblEstadoConexion]);
+        panelConexion.Controls.AddRange([Lbl("Cafetería:", Color.FromArgb(209, 229, 248), 7), _txtServidorUrl, _btnConectar, _lblEstadoConexion]);
         header.Controls.Add(panelConexion);
         header.Controls.Add(panelTitulos);
+        header.Controls.Add(logoBox);
 
-        var footer = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = Color.FromArgb(230, 235, 241), Padding = new Padding(12, 6, 12, 4) };
-        _lblBarraEstado = new Label { Dock = DockStyle.Fill, Text = "Listo. Conéctese al servidor REST para cargar los alimentos.", ForeColor = Color.FromArgb(51, 65, 85), TextAlign = ContentAlignment.MiddleLeft };
+        var footer = new Panel { Dock = DockStyle.Bottom, Height = 30, BackColor = Color.FromArgb(221, 234, 247), Padding = new Padding(12, 6, 12, 4) };
+        _lblBarraEstado = new Label { Dock = DockStyle.Fill, Text = "¡Bienvenido a 100CIA café! Conectando con la cafetería...", ForeColor = Color.FromArgb(15, 52, 96), TextAlign = ContentAlignment.MiddleLeft };
         footer.Controls.Add(_lblBarraEstado);
 
-        _tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(14, 6) };
-        var tabPedido = new TabPage("Carta y Nuevo Pedido") { BackColor = BackColor, Padding = new Padding(8) };
-        var tabSeguimiento = new TabPage("Estado de Pedidos") { BackColor = BackColor, Padding = new Padding(8) };
+        _tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(18, 8) };
+        var tabPedido = new TabPage("Carta y Nuevo Pedido") { BackColor = TemaAtlantico.FondoTop, Padding = new Padding(14) };
+        var tabSeguimiento = new TabPage("Estado de Pedidos") { BackColor = TemaAtlantico.FondoTop, Padding = new Padding(14) };
+        TemaAtlantico.AplicarFondoDegradado(tabPedido);
+        TemaAtlantico.AplicarFondoDegradado(tabSeguimiento);
 
         ConstruirTabNuevoPedido(tabPedido);
         ConstruirTabSeguimiento(tabSeguimiento);
@@ -92,8 +97,8 @@ public partial class Form1 : Form
         var filtros = Flow(DockStyle.Top, 42);
         filtros.Font = Font;
 
-        _cmbCategoria = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 135, Margin = new Padding(0, 4, 10, 0) };
-        _cmbCategoria.Items.AddRange(["Todas", "Desayunos", "Bocadillos", "Platos", "Bebidas", "Postres"]);
+        _cmbCategoria = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 165, Margin = new Padding(0, 4, 10, 0) };
+        _cmbCategoria.Items.AddRange(["Todas", "Combos del Atlántico", "Ensaladas", "Hamburguesas", "Bocadillos", "Sándwiches", "Platos combinados", "Raciones de patatas"]);
         _cmbCategoria.SelectedIndex = 0;
         _txtBuscarAlimento = new TextBox { Width = 165, PlaceholderText = "Ej. tortilla, café...", Margin = new Padding(0, 4, 10, 0) };
         _chkSoloDisponibles = new CheckBox { Text = "Solo disponibles", AutoSize = true, Margin = new Padding(0, 7, 10, 0) };
@@ -660,11 +665,7 @@ public partial class Form1 : Form
             RowTemplate = { Height = 30 },
             Font = new Font("Segoe UI", 9.5f)
         };
-        dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
-        dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
-        dgv.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-        dgv.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
-        dgv.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
+        TemaAtlantico.EstilizarGrid(dgv);
         return dgv;
     }
 

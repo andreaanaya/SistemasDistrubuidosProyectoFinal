@@ -379,18 +379,43 @@ public sealed class CafeteriaStore
         var ahora = DateTime.UtcNow;
         var iniciales = new (string Nombre, string Cat, string Desc, decimal Precio, int Stock)[]
         {
-            ("Café con Leche", "Desayunos", "Café espresso recién molido con leche vaporizada", 1.60m, 40),
-            ("Tostada con Tomate y Aceite", "Desayunos", "Pan rústico tostado con tomate natural y AOVE", 2.10m, 25),
-            ("Croissant a la Plancha", "Desayunos", "Croissant de mantequilla recién hecho con mermelada", 1.90m, 20),
-            ("Bocadillo de Tortilla", "Bocadillos", "Bocadillo en barra artesanal de tortilla de patata", 3.50m, 18),
-            ("Bocadillo de Lomo y Queso", "Bocadillos", "Lomo a la plancha con queso fundido en pan crujiente", 4.20m, 15),
-            ("Sándwich Mixto", "Bocadillos", "Jamón cocido y queso fundido en pan de molde tostado", 2.80m, 22),
-            ("Menú del Día", "Platos", "Primer plato, segundo plato, pan y bebida o postre", 7.50m, 12),
-            ("Ensalada César", "Platos", "Lechuga romana, pollo a la plancha, picatostes y salsa César", 5.40m, 14),
-            ("Zumo de Naranja Natural", "Bebidas", "Zumo recién exprimido (250 ml)", 2.20m, 30),
-            ("Botella de Agua Mineral", "Bebidas", "Agua mineral natural fría (500 ml)", 1.10m, 50),
-            ("Refresco de Cola", "Bebidas", "Lata fría de 330 ml", 1.80m, 35),
-            ("Tarta de Queso Casera", "Postres", "Porción individual de tarta de queso al horno", 3.20m, 10)
+            ("Ensalada 100CIA", "Ensaladas", "Lechuga con tomate, cebolla, bonito y huevo cocido", 7.00m, 20),
+            ("Ensalada de Pollo", "Ensaladas", "Lechuga, tomate, cebolla crujiente, pollo a la plancha y salsa César", 7.60m, 20),
+            ("Ensalada de Pasta", "Ensaladas", "Pasta, atún, huevo cocido, aceitunas, tomate y mahonesa", 7.50m, 20),
+
+            ("Hamburguesa Completa", "Hamburguesas", "Lechuga, tomate, cebolla caramelizada y queso de nata (con patatas fritas)", 7.60m, 20),
+            ("Hamburguesa Beicon-Cheddar", "Hamburguesas", "Beicon, queso cheddar y cebolla crujiente (con patatas fritas)", 7.90m, 20),
+            ("Hamburguesa Pulled Pork", "Hamburguesas", "Pulled pork con doble queso y cebolla roja encurtida (con patatas fritas)", 8.30m, 18),
+            ("Hamburguesa Tex-Mex", "Hamburguesas", "Compota de jalapeños, salsa BBQ y queso blanco (con patatas fritas)", 7.80m, 18),
+            ("Hamburguesa Pollo Crujiente", "Hamburguesas", "Dos filetes de pollo crujiente, lechuga, tomate y salsa César (con patatas fritas)", 8.30m, 18),
+            ("Suplemento Doble de Carne", "Hamburguesas", "Haz tu hamburguesa doble de carne", 3.95m, 30),
+
+            ("Bocadillo Beicon Queso", "Bocadillos", "Beicon a la plancha con queso fundido", 6.00m, 25),
+            ("Bocadillo Lomo Plancha y Queso", "Bocadillos", "Lomo a la plancha con queso fundido", 7.00m, 25),
+            ("Bocadillo Tortilla de Patata", "Bocadillos", "Bocadillo de tortilla de patata casera", 5.80m, 25),
+            ("Bocadillo Pollo y Beicon", "Bocadillos", "Pechuga de pollo a la plancha con beicon", 7.80m, 22),
+            ("Bocadillo Tortilla Francesa, Jamón York y Queso", "Bocadillos", "Tortilla francesa con jamón york y queso", 6.50m, 22),
+            ("Bocadillo Cubano", "Bocadillos", "Carne de cerdo asada, pepinillo, mostaza, queso, jamón york y adobo cubano", 7.10m, 18),
+
+            ("Sándwich 100CIA", "Sándwiches", "Queso, beicon, jamón york, huevo, lechuga y tomate (con patatas fritas)", 6.95m, 22),
+            ("Sándwich California", "Sándwiches", "Lechuga, tomate, mahonesa, jamón york, queso y tortilla francesa (con patatas fritas)", 6.95m, 22),
+            ("Sándwich Habanero", "Sándwiches", "Jamón york, queso, huevo, beicon a la plancha y mostaza (con patatas fritas)", 6.30m, 22),
+            ("Sándwich de Pollo", "Sándwiches", "Pollo a la plancha, jamón cocido, queso, tomate, lechuga y salsa mostaza y miel (con patatas fritas)", 7.30m, 22),
+
+            ("Combinado de Francesa", "Platos combinados", "Tortilla francesa rellena de bonito con patatas fritas y ensalada", 8.00m, 16),
+            ("Combinado de Lomo", "Platos combinados", "Lomo adobado, huevos fritos, patatas y pimientos de Piquillo", 8.50m, 16),
+            ("Combinado de Jamón", "Platos combinados", "Huevos fritos con patatas y jamón serrano", 8.10m, 16),
+            ("Combinado de Huevos, Gulas y Jamón", "Platos combinados", "Huevos fritos con gulas y virutas de jamón serrano", 8.40m, 15),
+            ("Plato de Pasta con Tomate", "Platos combinados", "Pasta con tomate frito casero y queso", 6.50m, 20),
+            ("Wok de Verduras y Pasta", "Platos combinados", "Verduras salteadas al wok con pasta y soja", 7.00m, 18),
+
+            ("Ración de Patatas Fritas", "Raciones de patatas", "Ración de patatas fritas crujientes", 4.00m, 30),
+            ("Ración de Patatas, Cheddar y Beicon", "Raciones de patatas", "Patatas fritas con salsa cheddar y beicon", 4.90m, 25),
+            ("Ración de Patatas con Pulled Pork y Salsa Ranchera", "Raciones de patatas", "Patatas fritas con pulled pork y salsa ranchera", 5.90m, 20),
+
+            ("Combo Sándwich Atlántico", "Combos del Atlántico", "Tortilla francesa, jamón york y queso de nata. Incluye patatas fritas y refresco pequeño o agua", 7.00m, 25),
+            ("Combo Bocadillo Atlántico", "Combos del Atlántico", "Jamón serrano con tomate y aceite de oliva. Incluye patatas fritas y refresco pequeño o agua", 7.00m, 25),
+            ("Combo Hamburguesa Atlántico", "Combos del Atlántico", "Hamburguesa con queso, lechuga y tomate en rodajas. Incluye patatas fritas y refresco pequeño o agua", 7.00m, 25)
         };
 
         _alimentos.Clear();
