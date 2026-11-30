@@ -1,6 +1,6 @@
 {
   "nextAlimentoId": 32,
-  "nextPedidoId": 3,
+  "nextPedidoId": 2,
   "alimentos": [
     {
       "id": 1,
@@ -10,7 +10,7 @@
       "precio": 7.00,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 2,
@@ -20,7 +20,7 @@
       "precio": 7.60,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:58:01.4319216Z"
     },
     {
       "id": 3,
@@ -30,7 +30,7 @@
       "precio": 7.50,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:58:01.4319216Z"
     },
     {
       "id": 4,
@@ -40,7 +40,7 @@
       "precio": 7.60,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 5,
@@ -50,7 +50,7 @@
       "precio": 7.90,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 6,
@@ -60,7 +60,7 @@
       "precio": 8.30,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 7,
@@ -70,7 +70,7 @@
       "precio": 7.80,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 8,
@@ -80,7 +80,7 @@
       "precio": 8.30,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 9,
@@ -90,7 +90,7 @@
       "precio": 3.95,
       "stock": 30,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 10,
@@ -100,7 +100,7 @@
       "precio": 6.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 11,
@@ -110,7 +110,7 @@
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 12,
@@ -120,7 +120,7 @@
       "precio": 5.80,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 13,
@@ -130,7 +130,7 @@
       "precio": 7.80,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 14,
@@ -140,7 +140,7 @@
       "precio": 6.50,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 15,
@@ -148,9 +148,9 @@
       "categoria": "Bocadillos",
       "descripcion": "Carne de cerdo asada, pepinillo, mostaza, queso, jam\u00F3n york y adobo cubano.",
       "precio": 7.10,
-      "stock": 17,
+      "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:13:18.8317415Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 16,
@@ -160,7 +160,7 @@
       "precio": 6.95,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:13:39.218819Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 17,
@@ -170,7 +170,7 @@
       "precio": 6.95,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 18,
@@ -180,7 +180,7 @@
       "precio": 6.30,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 19,
@@ -190,7 +190,7 @@
       "precio": 7.30,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 20,
@@ -200,7 +200,7 @@
       "precio": 8.00,
       "stock": 16,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 21,
@@ -210,7 +210,7 @@
       "precio": 8.50,
       "stock": 16,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 22,
@@ -220,7 +220,7 @@
       "precio": 8.10,
       "stock": 16,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 23,
@@ -230,7 +230,7 @@
       "precio": 8.40,
       "stock": 15,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 24,
@@ -240,7 +240,7 @@
       "precio": 6.50,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 25,
@@ -250,7 +250,7 @@
       "precio": 7.00,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:13:39.218819Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 26,
@@ -260,7 +260,7 @@
       "precio": 4.00,
       "stock": 30,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 27,
@@ -270,7 +270,7 @@
       "precio": 4.90,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 28,
@@ -280,7 +280,7 @@
       "precio": 5.90,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 29,
@@ -290,7 +290,7 @@
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 30,
@@ -300,7 +300,7 @@
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     },
     {
       "id": 31,
@@ -310,8 +310,37 @@
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+      "fechaActualizacionUtc": "2026-11-30T20:56:02.0313719Z"
     }
   ],
-  "pedidos": []
+  "pedidos": [
+    {
+      "id": 1,
+      "numeroTicket": "PED-0001",
+      "nombreCliente": "Paquito",
+      "tipoCliente": "Profesor",
+      "identificador": "Despacho 2042",
+      "notas": "Patas",
+      "estado": "Cancelado",
+      "fechaCreacionUtc": "2026-11-30T20:57:07.5880275Z",
+      "fechaActualizacionUtc": "2026-11-30T20:58:01.4319216Z",
+      "items": [
+        {
+          "alimentoId": 2,
+          "nombreAlimento": "ENSALADA DE POLLO",
+          "cantidad": 1,
+          "precioUnitario": 7.60,
+          "subtotal": 7.60
+        },
+        {
+          "alimentoId": 3,
+          "nombreAlimento": "ENSALADA DE PASTA",
+          "cantidad": 1,
+          "precioUnitario": 7.50,
+          "subtotal": 7.50
+        }
+      ],
+      "total": 15.10
+    }
+  ]
 }

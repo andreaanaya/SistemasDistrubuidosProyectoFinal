@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100CIA café · ATLÁNTICO — Cliente Web REST (Interoperabilidad)</title>
+  <style>
+    :root {
+      --azul-marino: #0d2c54;
+      --azul-atlantico: #164682;
+      --azul-logo: #2e5e99;
+      --fondo-top: #dce8f2;
+      --fondo-bottom: #c8d8e6;
+      --tarjeta: #eef5fb;
+      --borde: #b0c8de;
+      --texto: #181c22;
+      --texto-sec: #34404e;
+      --verde: #1c7d4c;
+      --rojo: #b93838;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--texto);
+      background: linear-gradient(180deg, var(--fondo-top) 0%, var(--fondo-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabecera estilo ATLÁNTICO */
+    header {
+      background: linear-gradient(90deg, var(--azul-marino) 0%, var(--azul-atlantico) 100%);
+      color: #fff;
+      padding: 12px 22px;
+      border-bottom: 3px solid #78afe1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-100cia {
+      width: 58px;
+      height: 54px;
+      background: var(--azul-logo);
+      border: 1.5px solid #d7e8f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      font-family: "Arial Black", Arial, sans-serif;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .logo-100cia span:nth-child(1) { font-size: 13px; }
+    .logo-100cia span:nth-child(2) { font-size: 15px; letter-spacing: 0.5px; }
+    .logo-100cia span:nth-child(3) { font-family: Arial, sans-serif; font-size: 11px; margin-top: 1px; }
+
+    .logo-atlantico {
+      background: var(--fondo-top);
+      color: var(--azul-atlantico);
+      border: 1.5px solid var(--azul-logo);
+      padding: 5px 10px;
+      font-family: Cambria, Georgia, serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+    }
+
+    .brand-titles h1 {
+      margin: 0;
+      font-family: "Segoe Print", "Bradley Hand", cursive;
+      font-size: 20px;
+      line-height: 1.15;
+    }
+
+    .brand-titles p {
+      margin: 2px 0 0;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 12.5px;
+      color: #cce0f5;
+    }
+
+    .server-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .server-bar label {
+      font-size: 13px;
+      color: #d7e8f8;
+    }
+
+    .server-bar input {
+      padding: 6px 10px;
+      border: 1px solid #90b4d8;
+      border-radius: 4px;
+      width: 195px;
+      font-size: 13px;
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      background: #3c5f8a;
+    }
+    .badge.ok { background: var(--verde); }
+    .badge.err { background: var(--rojo); }
+
+    /* Botones */
+    button {
+      border: none;
+      border-radius: 4px;
+      padding: 7px 13px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      background: var(--azul-logo);
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.1); }
+    button:disabled { background: #8a99a8; cursor: not-allowed; }
+    .btn-primary { background: var(--azul-atlantico); }
+    .btn-danger { background: var(--rojo); }
+    .btn-muted { background: #64748b; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+    /* Navegación por pestañas */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 22px 0;
+      border-bottom: 1px solid var(--borde);
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .tab-btn {
+      background: rgba(238, 245, 251, 0.7);
+      color: var(--azul-marino);
+      border: 1px solid var(--borde);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      padding: 8px 18px;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--tarjeta);
+      color: var(--azul-atlantico);
+      border-top: 3px solid var(--azul-atlantico);
+    }
+
+    /* Layout principal */
+    main {
+      flex: 1;
+      padding: 16px 22px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hidden { display: none !important; }
+
+    .grid-pedido {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 410px);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-pedido { grid-template-columns: 1fr; }
+    }
+
+    /* Carta física */
+    .filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .filtros input {
+      padding: 7px 10px;
+      border: 1px solid var(--borde);
+      border-radius: 4px;
+      min-width: 190px;
+      background: #fff;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      background: rgba(238, 245, 251, 0.85);
+      color: var(--azul-atlantico);
+      border: 1px solid var(--borde);
+      border-radius: 16px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: var(--azul-atlantico);
+      color: #fff;
+      border-color: var(--azul-atlantico);
+    }
+
+    .categoria-titulo {
+      font-family: "Segoe Print", "Bradley Hand", cursive;
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--azul-atlantico);
+      margin: 18px 0 4px;
+      border-bottom: 1.5px solid rgba(22, 70, 130, 0.2);
+      padding-bottom: 2px;
+    }
+
+    .categoria-nota {
+      font-family: Georgia, Cambria, serif;
+      font-style: italic;
+      font-size: 13px;
+      color: var(--texto-sec);
+      margin: 4px 0 10px;
+    }
+
+    .plato-card {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 5px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 2px rgba(13, 44, 84, 0.05);
+    }
+
+    .plato-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .plato-nombre {
+      font-family: Arial, "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--texto);
+      flex: 1;
+    }
+    .plato-card.agotado .plato-nombre { color: #7b8794; }
+
+    .plato-precio {
+      font-family: Arial, "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--azul-marino);
+      white-space: nowrap;
+    }
+
+    .plato-desc {
+      font-family: Georgia, Cambria, serif;
+      font-size: 13px;
+      color: var(--texto-sec);
+      margin: 5px 0 0 12px;
+      line-height: 1.35;
+    }
+
+    .plato-stock {
+      font-size: 11.5px;
+      color: #5b6b7c;
+      margin-left: 8px;
+      font-weight: 400;
+    }
+
+    /* Panel derecho (Tu Pedido) */
+    .panel-tarjeta {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      padding: 16px;
+      position: sticky;
+      top: 14px;
+      box-shadow: 0 3px 10px rgba(13, 44, 84, 0.08);
+    }
+
+    .panel-tarjeta h2 {
+      margin: 0 0 12px;
+      font-family: "Segoe Print", "Bradley Hand", cursive;
+      font-size: 21px;
+      color: var(--azul-atlantico);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 105px 1fr;
+      gap: 8px 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-family: Georgia, serif;
+      font-size: 13.5px;
+    }
+
+    .form-grid input[type="text"] {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--borde);
+      border-radius: 4px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+
+    .radios {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border: 1px solid var(--borde);
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--azul-atlantico);
+      color: #fff;
+      text-align: left;
+      padding: 7px 8px;
+      font-size: 12.5px;
+    }
+
+    td {
+      padding: 7px 8px;
+      border-top: 1px solid #d9e6f2;
+    }
+
+    tr:nth-child(even) td { background: #f2f7fc; }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    .carrito-acciones {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .enviar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--borde);
+    }
+
+    .total-label {
+      font-family: Arial, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--azul-marino);
+    }
+
+    .alerta {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      display: none;
+    }
+    .alerta.ok { display: block; background: #d7f4e0; color: #166534; border: 1px solid #86efac; }
+    .alerta.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Estados de pedidos */
+    .estado-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .est-Pendiente { background: #fef3c7; color: #92400e; }
+    .est-EnPreparacion { background: #dbeafe; color: #164682; }
+    .est-Listo { background: #d7f4e0; color: #166534; }
+    .est-Entregado { background: #e2e8f0; color: #334155; }
+    .est-Cancelado { background: #fee2e2; color: #991b1b; }
+
+    /* Footer + Inspector REST para defensa */
+    footer {
+      background: var(--fondo-bottom);
+      border-top: 1px solid var(--borde);
+      padding: 8px 22px;
+      font-size: 12.5px;
+      color: var(--azul-marino);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .rest-log {
+      font-family: Consolas, "Courier New", monospace;
+      background: rgba(13, 44, 84, 0.08);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo-100cia" aria-hidden="true">
+        <span>100</span>
+        <span>CIA</span>
+        <span>café</span>
+      </div>
+      <div class="logo-atlantico">ATLÁNTICO</div>
+      <div class="brand-titles">
+        <h1>100CIA café · ATLÁNTICO</h1>
+        <p>Cliente Web HTML5 / JS (fetch) · Demostración de Interoperabilidad REST</p>
+      </div>
+    </div>
+    <div class="server-bar">
+      <label for="txtUrl">Servidor REST:</label>
+      <input id="txtUrl" type="text" value="http://localhost:5050" />
+      <button id="btnConectar" type="button">Conectar</button>
+      <span id="lblConexion" class="badge">Conectando...</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="carta" type="button">Carta y Nuevo Pedido</button>
+    <button class="tab-btn" data-tab="pedidos" type="button">Mis Pedidos (En vivo)</button>
+  </nav>
+
+  <main>
+    <!-- PESTAÑA 1: CARTA Y CARRITO -->
+    <section id="tab-carta" class="grid-pedido">
+      <div>
+        <div class="filtros">
+          <input id="txtBuscar" type="text" placeholder="Buscar plato o ingrediente..." />
+          <button id="btnActualizar" type="button">Actualizar carta</button>
+        </div>
+        <div id="catPills" class="cat-pills"></div>
+        <div id="contenedorCarta">Cargando carta oficial desde el servidor REST...</div>
+      </div>
+
+      <aside class="panel-tarjeta">
+        <h2>Tu Pedido</h2>
+        <div class="form-grid">
+          <span>Solicitante:</span>
+          <div class="radios">
+            <label><input type="radio" name="tipoCliente" value="Alumno" checked /> Alumno</label>
+            <label><input type="radio" name="tipoCliente" value="Profesor" /> Profesor</label>
+          </div>
+          <label for="txtNombre">Nombre:*</label>
+          <input id="txtNombre" type="text" placeholder="Ej. María García" />
+          <label id="lblUbicacion" for="txtUbicacion">Aula / Grupo:</label>
+          <input id="txtUbicacion" type="text" placeholder="Ej. 2ºB / Aula 14" />
+          <label for="txtNotas">Notas:</label>
+          <input id="txtNotas" type="text" placeholder="Opcional: sin cebolla..." />
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Plato</th>
+              <th class="text-center">Ud.</th>
+              <th class="text-right">Subtotal</th>
+              <th class="text-center">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCarrito">
+            <tr><td colspan="4" class="text-center">Tu carrito está vacío.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="carrito-acciones">
+          <button id="btnVaciar" class="btn-muted btn-sm" type="button">Vaciar carrito</button>
+        </div>
+
+        <div class="enviar-row">
+          <span id="lblTotal" class="total-label">Total: 0,00 €</span>
+          <button id="btnEnviar" class="btn-primary" type="button">Enviar Pedido</button>
+        </div>
+        <div id="alertaPedido" class="alerta"></div>
+      </aside>
+    </section>
+
+    <!-- PESTAÑA 2: SEGUIMIENTO EN VIVO -->
+    <section id="tab-pedidos" class="hidden">
+      <div class="filtros">
+        <label><input id="chkSoloMios" type="checkbox" /> Solo pedidos enviados desde este navegador</label>
+        <button id="btnRefrescarPedidos" type="button">Actualizar pedidos</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Hora</th>
+            <th>Solicitante</th>
+            <th>Ubicación</th>
+            <th>Artículos</th>
+            <th class="text-right">Total</th>
+            <th class="text-center">Estado</th>
+            <th class="text-center">Acción</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyPedidos">
+          <tr><td colspan="8" class="text-center">Cargando pedidos...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span id="lblFooter">Listo. Cliente independiente en HTML/JS comunicándose por HTTP/REST + JSON con el servidor C# (.NET 10).</span>
+    <span id="lblRestLog" class="rest-log">Última petición REST: —</span>
+  </footer>
+
+  <script>
+    const ORDEN_CATEGORIAS = [
+      "Ensaladas",
+      "Hamburguesas",
+      "Bocadillos",
+      "Sándwiches",
+      "Platos combinados",
+      "Raciones de patatas",
+      "Combos del Atlántico"
+    ];
+
+    const NOTAS_CATEGORIA = {
+      "Hamburguesas": "Elaboradas con carne de ternera picada y aliñada por nuestro equipo. Acompañadas de patatas fritas. Hazlas doble de carne por 3,95 €.",
+      "Sándwiches": "Todos nuestros sándwiches van acompañados de patatas fritas.",
+      "Combos del Atlántico": "Exclusivo personal y estudiantes de la Universidad. Incluyen patatas fritas, refresco pequeño o agua."
+    };
+
+    const ESTADOS_LEGIBLES = {
+      Pendiente: "Pendiente",
+      EnPreparacion: "En preparación",
+      Listo: "Listo para recoger",
+      Entregado: "Entregado",
+      Cancelado: "Cancelado"
+    };
+
+    const state = {
+      baseUrl: "http://localhost:5050",
+      categoriaActiva: "Todas",
+      catalogo: [],
+      carrito: [], // { alimento, cantidad }
+      pedidos: [],
+      misPedidosIds: new Set(),
+      firmaCatalogo: "",
+      firmaPedidos: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const euros = (n) => Number(n).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+    function normalizarUrl(url) {
+      let s = (url || "").trim() || "http://localhost:5050";
+      if (!/^https?:\/\//i.test(s)) s = "http://" + s;
+      return s.replace(/\/+$/, "");
+    }
+
+    async function apiFetch(metodo, ruta, body = null) {
+      const url = `${state.baseUrl}${ruta}`;
+      const opciones = { method: metodo, headers: {} };
+      if (body !== null) {
+        opciones.headers["Content-Type"] = "application/json";
+        opciones.body = JSON.stringify(body);
+      }
+      const resp = await fetch(url, opciones);
+      $("lblRestLog").textContent = `Última petición REST: ${metodo} ${ruta} -> HTTP ${resp.status}`;
+
+      if (!resp.ok) {
+        let msg = `Error HTTP ${resp.status}`;
+        try {
+          const err = await resp.json();
+          if (err && err.mensaje) msg = err.mensaje;
+        } catch {}
+        throw new Error(msg);
+      }
+      return resp.status === 204 ? null : resp.json();
+    }
+
+    function setConexion(ok, texto) {
+      const badge = $("lblConexion");
+      badge.textContent = texto;
+      badge.className = "badge " + (ok ? "ok" : "err");
+    }
+
+    function mostrarAlerta(ok, texto) {
+      const box = $("alertaPedido");
+      box.textContent = texto;
+      box.className = "alerta " + (ok ? "ok" : "err");
+    }
+
+    async function conectarYRefrescar() {
+      state.baseUrl = normalizarUrl($("txtUrl").value);
+      $("txtUrl").value = state.baseUrl;
+      try {
+        const salud = await apiFetch("GET", "/api/salud");
+        setConexion(true, `Conectado (${salud.alimentosDisponibles})`);
+        await Promise.all([cargarCatalogo(), cargarPedidos()]);
+        $("lblFooter").textContent = `Conectado a ${state.baseUrl} · Interoperabilidad HTML5/JS ↔ ASP.NET Core REST verificada.`;
+      } catch (err) {
+        setConexion(false, "Sin conexión");
+        $("lblFooter").textContent = `Error al conectar con ${state.baseUrl}: ${err.message}`;
+      }
+    }
+
+    async function cargarCatalogo() {
+      try {
+        const lista = await apiFetch("GET", "/api/alimentos");
+        const firma = lista.map((a) => `${a.id}:${a.nombre}:${a.precio}:${a.stock}:${a.disponible}`).join("|");
+        state.catalogo = lista;
+        // Sincronizar precios y stock del carrito con los del servidor
+        for (const linea of state.carrito) {
+          const actualizado = lista.find((a) => a.id === linea.alimento.id);
+          if (actualizado) linea.alimento = actualizado;
+        }
+        setConexion(true, `Conectado (${lista.filter((a) => a.disponible && a.stock > 0).length})`);
+        if (firma !== state.firmaCatalogo) {
+          state.firmaCatalogo = firma;
+          renderPillsCategorias();
+          renderCarta();
+          renderCarrito();
+        }
+      } catch (err) {
+        state.firmaCatalogo = "";
+        setConexion(false, "Sin conexión");
+        $("contenedorCarta").innerHTML = `<div class="plato-card">No se pudo cargar la carta desde <b>${esc(state.baseUrl)}</b>: ${esc(err.message)}. Asegúrate de haber iniciado <code>Servidor</code>.</div>`;
+      }
+    }
+
+    function renderPillsCategorias() {
+      const cats = ["Todas", ...ORDEN_CATEGORIAS.filter((c) => state.catalogo.some((a) => a.categoria === c))];
+      for (const a of state.catalogo) {
+        if (!cats.includes(a.categoria)) cats.push(a.categoria);
+      }
+      const cont = $("catPills");
+      cont.innerHTML = "";
+      for (const c of cats) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (state.categoriaActiva === c ? " active" : "");
+        btn.textContent = c;
+        btn.onclick = () => { state.categoriaActiva = c; renderPillsCategorias(); renderCarta(); };
+        cont.appendChild(btn);
+      }
+    }
+
+    function renderCarta() {
+      const cont = $("contenedorCarta");
+      const busq = $("txtBuscar").value.trim().toLowerCase();
+      const cats = [...new Set(state.catalogo.map((a) => a.categoria))]
+        .sort((a, b) => {
+          const ia = ORDEN_CATEGORIAS.indexOf(a);
+          const ib = ORDEN_CATEGORIAS.indexOf(b);
+          return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+        })
+        .filter((c) => state.categoriaActiva === "Todas" || c === state.categoriaActiva);
+
+      cont.innerHTML = "";
+      let totalMostrados = 0;
+
+      for (const cat of cats) {
+        const platos = state.catalogo.filter((a) =>
+          a.categoria === cat &&
+          (!busq || a.nombre.toLowerCase().includes(busq) || (a.descripcion || "").toLowerCase().includes(busq))
+        );
+        if (platos.length === 0) continue;
+        totalMostrados += platos.length;
+
+        const h = document.createElement("h3");
+        h.className = "categoria-titulo";
+        h.textContent = cat;
+        cont.appendChild(h);
+
+        if (NOTAS_CATEGORIA[cat]) {
+          const nota = document.createElement("p");
+          nota.className = "categoria-nota";
+          nota.textContent = NOTAS_CATEGORIA[cat];
+          cont.appendChild(nota);
+        }
+
+        for (const a of platos) {
+          const puede = a.disponible && a.stock > 0;
+          const card = document.createElement("div");
+          card.className = "plato-card" + (puede ? "" : " agotado");
+          card.innerHTML = `
+            <div class="plato-top">
+              <div class="plato-nombre">- ${esc(a.nombre)} <span class="plato-stock">(Stock: ${a.stock})</span></div>
+              <div class="plato-precio">${euros(a.precio)}</div>
+              <button type="button" class="btn-sm" ${puede ? "" : "disabled"}>${puede ? "Añadir +" : "Agotado"}</button>
+            </div>
+            ${a.descripcion ? `<div class="plato-desc">${esc(a.descripcion)}</div>` : ""}
+          `;
+          card.querySelector("button").onclick = () => agregarAlCarrito(a);
+          cont.appendChild(card);
+        }
+      }
+
+      if (totalMostrados === 0) {
+        cont.innerHTML = `<div class="plato-card">No hay platos que coincidan con el filtro actual.</div>`;
+      }
+    }
+
+    function agregarAlCarrito(alimento) {
+      const linea = state.carrito.find((x) => x.alimento.id === alimento.id);
+      const actual = linea ? linea.cantidad : 0;
+      if (actual + 1 > alimento.stock) {
+        mostrarAlerta(false, `Stock insuficiente para ${alimento.nombre} (disponible: ${alimento.stock}).`);
+        return;
+      }
+      if (linea) linea.cantidad++;
+      else state.carrito.push({ alimento, cantidad: 1 });
+      $("alertaPedido").className = "alerta";
+      renderCarrito();
+    }
+
+    function modificarCantidad(alimentoId, delta) {
+      const idx = state.carrito.findIndex((x) => x.alimento.id === alimentoId);
+      if (idx === -1) return;
+      const linea = state.carrito[idx];
+      const nueva = linea.cantidad + delta;
+      if (nueva <= 0) state.carrito.splice(idx, 1);
+      else if (nueva > linea.alimento.stock) {
+        mostrarAlerta(false, `Stock máximo para ${linea.alimento.nombre}: ${linea.alimento.stock}.`);
+        return;
+      } else linea.cantidad = nueva;
+      renderCarrito();
+    }
+
+    function renderCarrito() {
+      const tbody = $("tbodyCarrito");
+      if (state.carrito.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center">Tu carrito está vacío.</td></tr>`;
+        $("lblTotal").textContent = "Total: 0,00 €";
+        return;
+      }
+
+      tbody.innerHTML = "";
+      let total = 0;
+      for (const l of state.carrito) {
+        const sub = l.alimento.precio * l.cantidad;
+        total += sub;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${esc(l.alimento.nombre)}</td>
+          <td class="text-center">${l.cantidad}</td>
+          <td class="text-right">${euros(sub)}</td>
+          <td class="text-center">
+            <button type="button" class="btn-sm" data-op="plus">+</button>
+            <button type="button" class="btn-sm btn-muted" data-op="minus">-</button>
+            <button type="button" class="btn-sm btn-danger" data-op="del">x</button>
+          </td>
+        `;
+        tr.querySelector('[data-op="plus"]').onclick = () => modificarCantidad(l.alimento.id, +1);
+        tr.querySelector('[data-op="minus"]').onclick = () => modificarCantidad(l.alimento.id, -1);
+        tr.querySelector('[data-op="del"]').onclick = () => modificarCantidad(l.alimento.id, -l.cantidad);
+        tbody.appendChild(tr);
+      }
+      $("lblTotal").textContent = `Total: ${euros(total)}`;
+    }
+
+    async function enviarPedido() {
+      if (state.carrito.length === 0) {
+        mostrarAlerta(false, "Añade al menos un plato al carrito antes de enviar.");
+        return;
+      }
+      const nombre = $("txtNombre").value.trim();
+      if (!nombre) {
+        mostrarAlerta(false, "El nombre del alumno o profesor es obligatorio.");
+        $("txtNombre").focus();
+        return;
+      }
+
+      const tipo = document.querySelector('input[name="tipoCliente"]:checked').value;
+      const body = {
+        nombreCliente: nombre,
+        tipoCliente: tipo,
+        identificador: $("txtUbicacion").value.trim() || null,
+        notas: $("txtNotas").value.trim() || null,
+        items: state.carrito.map((l) => ({ alimentoId: l.alimento.id, cantidad: l.cantidad }))
+      };
+
+      const btn = $("btnEnviar");
+      btn.disabled = true;
+      try {
+        const creado = await apiFetch("POST", "/api/pedidos", body);
+        state.misPedidosIds.add(creado.id);
+        state.carrito = [];
+        $("txtNotas").value = "";
+        renderCarrito();
+        mostrarAlerta(true, `Pedido ${creado.numeroTicket} registrado vía REST por ${euros(creado.total)}. Estado: ${creado.estado}.`);
+        await Promise.all([cargarCatalogo(), cargarPedidos()]);
+      } catch (err) {
+        mostrarAlerta(false, `No se pudo enviar el pedido: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function cargarPedidos() {
+      try {
+        const lista = await apiFetch("GET", "/api/pedidos");
+        const firma = lista.map((p) => `${p.id}:${p.estado}`).join("|");
+        state.pedidos = lista;
+        if (firma !== state.firmaPedidos) {
+          state.firmaPedidos = firma;
+          renderPedidos();
+        }
+      } catch {}
+    }
+
+    function renderPedidos() {
+      const tbody = $("tbodyPedidos");
+      const soloMios = $("chkSoloMios").checked;
+      const lista = state.pedidos.filter((p) => !soloMios || state.misPedidosIds.has(p.id));
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center">No hay pedidos registrados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      for (const p of lista) {
+        const hora = new Date(p.fechaCreacionUtc).toLocaleTimeString("es-ES");
+        const resumen = (p.items || []).map((i) => `${i.cantidad}x ${i.nombreAlimento}`).join(", ");
+        const esPendiente = p.estado === "Pendiente";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${esc(p.numeroTicket)}</b></td>
+          <td>${esc(hora)}</td>
+          <td>${esc(p.nombreCliente)} (${esc(p.tipoCliente)})${state.misPedidosIds.has(p.id) ? " <b>(Web)</b>" : ""}</td>
+          <td>${esc(p.identificador || "-")}</td>
+          <td>${esc(resumen)}</td>
+          <td class="text-right">${euros(p.total)}</td>
+          <td class="text-center"><span class="estado-pill est-${esc(p.estado)}">${esc(ESTADOS_LEGIBLES[p.estado] || p.estado)}</span></td>
+          <td class="text-center">${esPendiente ? `<button type="button" class="btn-sm btn-danger">Cancelar</button>` : "—"}</td>
+        `;
+        if (esPendiente) {
+          tr.querySelector("button").onclick = () => cancelarPedido(p);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function cancelarPedido(p) {
+      if (!confirm(`¿Cancelar el pedido ${p.numeroTicket}? El servidor restaurará el stock automáticamente.`)) return;
+      try {
+        await apiFetch("PATCH", `/api/pedidos/${p.id}/estado`, { estado: "Cancelado" });
+        await Promise.all([cargarPedidos(), cargarCatalogo()]);
+      } catch (err) {
+        alert("Error al cancelar: " + err.message);
+      }
+    }
+
+    // Eventos UI
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("tab-carta").classList.toggle("hidden", tab !== "carta");
+        $("tab-pedidos").classList.toggle("hidden", tab !== "pedidos");
+        if (tab === "pedidos") cargarPedidos();
+      };
+    });
+
+    document.querySelectorAll('input[name="tipoCliente"]').forEach((rb) => {
+      rb.onchange = () => {
+        const esProf = rb.value === "Profesor" && rb.checked;
+        $("lblUbicacion").textContent = esProf ? "Despacho:" : "Aula / Grupo:";
+        $("txtUbicacion").placeholder = esProf ? "Ej. Despacho 204" : "Ej. 2ºB / Aula 14";
+      };
+    });
+
+    $("btnConectar").onclick = conectarYRefrescar;
+    $("txtUrl").onkeydown = (e) => { if (e.key === "Enter") conectarYRefrescar(); };
+    $("txtBuscar").oninput = renderCarta;
+    $("btnActualizar").onclick = () => { state.firmaCatalogo = ""; cargarCatalogo(); };
+    $("btnVaciar").onclick = () => { state.carrito = []; renderCarrito(); };
+    $("btnEnviar").onclick = enviarPedido;
+    $("chkSoloMios").onchange = renderPedidos;
+    $("btnRefrescarPedidos").onclick = () => { state.firmaPedidos = ""; cargarPedidos(); };
+
+    conectarYRefrescar();
+    setInterval(() => {
+      if (!$("tab-pedidos").classList.contains("hidden")) cargarPedidos();
+      else cargarCatalogo();
+    }, 3000);
+  </script>
+</body>
+</html>
