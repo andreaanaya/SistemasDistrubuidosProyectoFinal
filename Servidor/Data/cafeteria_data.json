@@ -1,316 +1,316 @@
 {
   "nextAlimentoId": 32,
-  "nextPedidoId": 2,
+  "nextPedidoId": 3,
   "alimentos": [
     {
       "id": 1,
-      "nombre": "Ensalada 100CIA",
+      "nombre": "ENSALADA 100CIA",
       "categoria": "Ensaladas",
-      "descripcion": "Lechuga con tomate, cebolla, bonito y huevo cocido",
+      "descripcion": "Lechuga con tomate, cebolla, bonito, huevo cocido.",
       "precio": 7.00,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 2,
-      "nombre": "Ensalada de Pollo",
+      "nombre": "ENSALADA DE POLLO",
       "categoria": "Ensaladas",
-      "descripcion": "Lechuga, tomate, cebolla crujiente, pollo a la plancha y salsa C\u00E9sar",
+      "descripcion": "Lechuga, tomate, cebolla crujiente y dados de pollo a la plancha, ali\u00F1ada con salsa C\u00E9sar.",
       "precio": 7.60,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 3,
-      "nombre": "Ensalada de Pasta",
+      "nombre": "ENSALADA DE PASTA",
       "categoria": "Ensaladas",
-      "descripcion": "Pasta, at\u00FAn, huevo cocido, aceitunas, tomate y mahonesa",
+      "descripcion": "Pasta, at\u00FAn, huevo cocido, aceitunas, tomate y mahonesa.",
       "precio": 7.50,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 4,
-      "nombre": "Hamburguesa Completa",
+      "nombre": "COMPLETA",
       "categoria": "Hamburguesas",
-      "descripcion": "Lechuga, tomate, cebolla caramelizada y queso de nata (con patatas fritas)",
+      "descripcion": "Lechuga, tomate, cebolla caramelizada y queso de nata (con patatas fritas).",
       "precio": 7.60,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 5,
-      "nombre": "Hamburguesa Beicon-Cheddar",
+      "nombre": "BEICON-CHEDDAR",
       "categoria": "Hamburguesas",
-      "descripcion": "Beicon, queso cheddar y cebolla crujiente (con patatas fritas)",
+      "descripcion": "Beicon, queso cheddar y cebolla crujiente (con patatas fritas).",
       "precio": 7.90,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 6,
-      "nombre": "Hamburguesa Pulled Pork",
+      "nombre": "PULLED PORK",
       "categoria": "Hamburguesas",
-      "descripcion": "Pulled pork con doble queso y cebolla roja encurtida (con patatas fritas)",
+      "descripcion": "Pulled pork con doble queso y cebolla roja encurtida (con patatas fritas).",
       "precio": 8.30,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 7,
-      "nombre": "Hamburguesa Tex-Mex",
+      "nombre": "TEX-MEX",
       "categoria": "Hamburguesas",
-      "descripcion": "Compota de jalape\u00F1os, salsa BBQ y queso blanco (con patatas fritas)",
+      "descripcion": "Compota de jalape\u00F1os, salsa BBQ y queso blanco (con patatas fritas).",
       "precio": 7.80,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 8,
-      "nombre": "Hamburguesa Pollo Crujiente",
+      "nombre": "POLLO CRUJIENTE",
       "categoria": "Hamburguesas",
-      "descripcion": "Dos filetes de pollo crujiente, lechuga, tomate y salsa C\u00E9sar (con patatas fritas)",
+      "descripcion": "Dos filetes de pollo crujiente, lechuga, tomate y salsa C\u00E9sar (con patatas fritas).",
       "precio": 8.30,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 9,
-      "nombre": "Suplemento Doble de Carne",
+      "nombre": "SUPLEMENTO DOBLE DE CARNE",
       "categoria": "Hamburguesas",
-      "descripcion": "Haz tu hamburguesa doble de carne",
+      "descripcion": "Haz tu hamburguesa doble de carne.",
       "precio": 3.95,
       "stock": 30,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 10,
-      "nombre": "Bocadillo Beicon Queso",
+      "nombre": "BEICON QUESO",
       "categoria": "Bocadillos",
-      "descripcion": "Beicon a la plancha con queso fundido",
+      "descripcion": "",
       "precio": 6.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 11,
-      "nombre": "Bocadillo Lomo Plancha y Queso",
+      "nombre": "LOMO PLANCHA Y QUESO",
       "categoria": "Bocadillos",
-      "descripcion": "Lomo a la plancha con queso fundido",
+      "descripcion": "",
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 12,
-      "nombre": "Bocadillo Tortilla de Patata",
+      "nombre": "TORTILLA DE PATATA",
       "categoria": "Bocadillos",
-      "descripcion": "Bocadillo de tortilla de patata casera",
+      "descripcion": "",
       "precio": 5.80,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 13,
-      "nombre": "Bocadillo Pollo y Beicon",
+      "nombre": "POLLO Y BEICON",
       "categoria": "Bocadillos",
-      "descripcion": "Pechuga de pollo a la plancha con beicon",
+      "descripcion": "",
       "precio": 7.80,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 14,
-      "nombre": "Bocadillo Tortilla Francesa, Jam\u00F3n York y Queso",
+      "nombre": "TORTILLA FRANCESA, JAM\u00D3N YORK Y QUESO",
       "categoria": "Bocadillos",
-      "descripcion": "Tortilla francesa con jam\u00F3n york y queso",
+      "descripcion": "",
       "precio": 6.50,
-      "stock": 21,
+      "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T15:27:05.4289592Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 15,
-      "nombre": "Bocadillo Cubano",
+      "nombre": "CUBANO",
       "categoria": "Bocadillos",
-      "descripcion": "Carne de cerdo asada, pepinillo, mostaza, queso, jam\u00F3n york y adobo cubano",
+      "descripcion": "Carne de cerdo asada, pepinillo, mostaza, queso, jam\u00F3n york y adobo cubano.",
       "precio": 7.10,
-      "stock": 18,
+      "stock": 17,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:13:18.8317415Z"
     },
     {
       "id": 16,
-      "nombre": "S\u00E1ndwich 100CIA",
+      "nombre": "S\u00C1NDWICH 100CIA",
       "categoria": "S\u00E1ndwiches",
-      "descripcion": "Queso, beicon, jam\u00F3n york, huevo, lechuga y tomate (con patatas fritas)",
+      "descripcion": "Queso, beicon, jam\u00F3n york, huevo, lechuga y tomate (con patatas fritas).",
       "precio": 6.95,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:13:39.218819Z"
     },
     {
       "id": 17,
-      "nombre": "S\u00E1ndwich California",
+      "nombre": "CALIFORNIA",
       "categoria": "S\u00E1ndwiches",
-      "descripcion": "Lechuga, tomate, mahonesa, jam\u00F3n york, queso y tortilla francesa (con patatas fritas)",
+      "descripcion": "Lechuga, tomate, mahonesa, jam\u00F3n york, queso y tortilla francesa (con patatas fritas).",
       "precio": 6.95,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 18,
-      "nombre": "S\u00E1ndwich Habanero",
+      "nombre": "HABANERO",
       "categoria": "S\u00E1ndwiches",
-      "descripcion": "Jam\u00F3n york, queso, huevo, beicon a la plancha y mostaza (con patatas fritas)",
+      "descripcion": "Jam\u00F3n york, queso, huevo, beicon a la plancha y mostaza (con patatas fritas).",
       "precio": 6.30,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 19,
-      "nombre": "S\u00E1ndwich de Pollo",
+      "nombre": "SANDWICH DE POLLO",
       "categoria": "S\u00E1ndwiches",
-      "descripcion": "Pollo a la plancha, jam\u00F3n cocido, queso, tomate, lechuga y salsa mostaza y miel (con patatas fritas)",
+      "descripcion": "Pollo a la plancha, jam\u00F3n cocido, queso, tomate, lechuga y salsa de mostaza y miel (con patatas fritas).",
       "precio": 7.30,
       "stock": 22,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 20,
-      "nombre": "Combinado de Francesa",
+      "nombre": "COMBINADO DE FRANCESA",
       "categoria": "Platos combinados",
-      "descripcion": "Tortilla francesa rellena de bonito con patatas fritas y ensalada",
+      "descripcion": "Tortilla francesa rellena de bonito acompa\u00F1ada de patatas fritas y ensalada.",
       "precio": 8.00,
       "stock": 16,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 21,
-      "nombre": "Combinado de Lomo",
+      "nombre": "COMBINADO DE LOMO",
       "categoria": "Platos combinados",
-      "descripcion": "Lomo adobado, huevos fritos, patatas y pimientos de Piquillo",
+      "descripcion": "Lomo adobado, huevos fritos, patatas y pimientos de Piquillo.",
       "precio": 8.50,
       "stock": 16,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 22,
-      "nombre": "Combinado de Jam\u00F3n",
+      "nombre": "COMBINADO DE JAM\u00D3N",
       "categoria": "Platos combinados",
-      "descripcion": "Huevos fritos con patatas y jam\u00F3n serrano",
+      "descripcion": "Huevos fritos con patatas y jam\u00F3n serrano.",
       "precio": 8.10,
       "stock": 16,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 23,
-      "nombre": "Combinado de Huevos, Gulas y Jam\u00F3n",
+      "nombre": "COMBINADO DE HUEVOS, GULAS Y JAM\u00D3N",
       "categoria": "Platos combinados",
-      "descripcion": "Huevos fritos con gulas y virutas de jam\u00F3n serrano",
+      "descripcion": "Huevos fritos con gulas y virutas de jam\u00F3n serrano.",
       "precio": 8.40,
       "stock": 15,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 24,
-      "nombre": "Plato de Pasta con Tomate",
+      "nombre": "PLATO DE PASTA CON TOMATE",
       "categoria": "Platos combinados",
-      "descripcion": "Pasta con tomate frito casero y queso",
+      "descripcion": "Pasta con tomate frito casero y queso.",
       "precio": 6.50,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 25,
-      "nombre": "Wok de Verduras y Pasta",
+      "nombre": "WOK DE VERDURAS Y PASTA",
       "categoria": "Platos combinados",
-      "descripcion": "Verduras salteadas al wok con pasta y soja",
+      "descripcion": "Verduras salteadas al wok con pasta y soja.",
       "precio": 7.00,
       "stock": 18,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:13:39.218819Z"
     },
     {
       "id": 26,
-      "nombre": "Raci\u00F3n de Patatas Fritas",
+      "nombre": "RACI\u00D3N DE PATATAS FRITAS",
       "categoria": "Raciones de patatas",
-      "descripcion": "Raci\u00F3n de patatas fritas crujientes",
+      "descripcion": "",
       "precio": 4.00,
       "stock": 30,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 27,
-      "nombre": "Raci\u00F3n de Patatas, Cheddar y Beicon",
+      "nombre": "RACI\u00D3N DE PATATAS, CHEDDAR Y BEICON",
       "categoria": "Raciones de patatas",
-      "descripcion": "Patatas fritas con salsa cheddar y beicon",
+      "descripcion": "",
       "precio": 4.90,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 28,
-      "nombre": "Raci\u00F3n de Patatas con Pulled Pork y Salsa Ranchera",
+      "nombre": "RACI\u00D3N DE PATATAS CON PULLED PORK Y SALSA RANCHERA",
       "categoria": "Raciones de patatas",
-      "descripcion": "Patatas fritas con pulled pork y salsa ranchera",
+      "descripcion": "",
       "precio": 5.90,
       "stock": 20,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 29,
-      "nombre": "Combo S\u00E1ndwich Atl\u00E1ntico",
+      "nombre": "S\u00C1NDWICH ATL\u00C1NTICO",
       "categoria": "Combos del Atl\u00E1ntico",
-      "descripcion": "Tortilla francesa, jam\u00F3n york y queso de nata. Incluye patatas fritas y refresco peque\u00F1o o agua",
+      "descripcion": "Tortilla francesa, jam\u00F3n york y queso de nata. Incluye patatas fritas, refresco peque\u00F1o o agua.",
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     },
     {
       "id": 30,
-      "nombre": "Combo Bocadillo Atl\u00E1ntico",
+      "nombre": "BOCADILLO ATL\u00C1NTICO",
       "categoria": "Combos del Atl\u00E1ntico",
-      "descripcion": "Jam\u00F3n serrano con tomate y aceite de oliva. Incluye patatas fritas y refresco peque\u00F1o o agua",
-      "precio": 7.00,
-      "stock": 24,
-      "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T15:27:05.4289592Z"
-    },
-    {
-      "id": 31,
-      "nombre": "Combo Hamburguesa Atl\u00E1ntico",
-      "categoria": "Combos del Atl\u00E1ntico",
-      "descripcion": "Hamburguesa con queso, lechuga y tomate en rodajas. Incluye patatas fritas y refresco peque\u00F1o o agua",
+      "descripcion": "De jam\u00F3n serrano con tomate y aceite de oliva. Incluye patatas fritas, refresco peque\u00F1o o agua.",
       "precio": 7.00,
       "stock": 25,
       "disponible": true,
-      "fechaActualizacionUtc": "2026-11-30T13:51:27.1974157Z"
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
+    },
+    {
+      "id": 31,
+      "nombre": "HAMBURGUESA ATL\u00C1NTICO",
+      "categoria": "Combos del Atl\u00E1ntico",
+      "descripcion": "Hamburguesa con queso, lechuga y tomate en rodajas. Incluye patatas fritas, refresco peque\u00F1o o agua.",
+      "precio": 7.00,
+      "stock": 25,
+      "disponible": true,
+      "fechaActualizacionUtc": "2026-11-30T20:11:01.9621793Z"
     }
   ],
   "pedidos": []

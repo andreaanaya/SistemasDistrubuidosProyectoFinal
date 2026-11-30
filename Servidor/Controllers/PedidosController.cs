@@ -1,5 +1,5 @@
+using Compartido;
 using Microsoft.AspNetCore.Mvc;
-using Servidor.Models;
 using Servidor.Services;
 
 namespace Servidor.Controllers;
@@ -9,40 +9,23 @@ namespace Servidor.Controllers;
 public sealed class PedidosController(CafeteriaStore store) : ControllerBase
 {
     [HttpGet]
-    public IActionResult ObtenerTodos(
-        [FromQuery] string? estado = null,
-        [FromQuery] string? tipoCliente = null,
-        [FromQuery] string? nombreCliente = null)
-    {
-        var resultado = store.ObtenerPedidos(estado, tipoCliente, nombreCliente);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult ObtenerTodos([FromQuery] string? estado = null, [FromQuery] string? tipoCliente = null) =>
+        this.ToActionResult(store.ObtenerPedidos(estado, tipoCliente));
 
     [HttpGet("{id:int}")]
-    public IActionResult ObtenerPorId(int id)
-    {
-        var resultado = store.ObtenerPedidoPorId(id);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult ObtenerPorId(int id) => this.ToActionResult(store.ObtenerPedidoPorId(id));
 
     [HttpPost]
-    public IActionResult Crear([FromBody] CrearPedidoRequest request)
+    public IActionResult Crear([FromBody] CrearPedidoRequest req)
     {
-        var resultado = store.CrearPedido(request);
-        return this.ToActionResult(resultado, nameof(ObtenerPorId), new { id = resultado.Valor?.Id });
+        var r = store.CrearPedido(req);
+        return this.ToActionResult(r, nameof(ObtenerPorId), new { id = r.Valor?.Id });
     }
 
     [HttpPatch("{id:int}/estado")]
-    public IActionResult ActualizarEstado(int id, [FromBody] ActualizarEstadoPedidoRequest request)
-    {
-        var resultado = store.ActualizarEstadoPedido(id, request);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult ActualizarEstado(int id, [FromBody] ActualizarEstadoRequest req) =>
+        this.ToActionResult(store.ActualizarEstadoPedido(id, req));
 
     [HttpDelete("{id:int}")]
-    public IActionResult Eliminar(int id)
-    {
-        var resultado = store.EliminarPedido(id);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult Eliminar(int id) => this.ToActionResult(store.EliminarPedido(id));
 }

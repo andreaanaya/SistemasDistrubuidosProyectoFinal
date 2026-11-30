@@ -1,5 +1,5 @@
+using Compartido;
 using Microsoft.AspNetCore.Mvc;
-using Servidor.Models;
 using Servidor.Services;
 
 namespace Servidor.Controllers;
@@ -9,46 +9,25 @@ namespace Servidor.Controllers;
 public sealed class AlimentosController(CafeteriaStore store) : ControllerBase
 {
     [HttpGet]
-    public ActionResult<List<Alimento>> ObtenerTodos(
-        [FromQuery] string? categoria = null,
-        [FromQuery] bool? soloDisponibles = null,
-        [FromQuery] string? busqueda = null)
-    {
-        return Ok(store.ObtenerAlimentos(categoria, soloDisponibles, busqueda));
-    }
+    public ActionResult<List<Alimento>> ObtenerTodos([FromQuery] string? categoria = null, [FromQuery] bool? soloDisponibles = null, [FromQuery] string? busqueda = null) =>
+        Ok(store.ObtenerAlimentos(categoria, soloDisponibles, busqueda));
 
     [HttpGet("{id:int}")]
-    public IActionResult ObtenerPorId(int id)
-    {
-        var resultado = store.ObtenerAlimentoPorId(id);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult ObtenerPorId(int id) => this.ToActionResult(store.ObtenerAlimentoPorId(id));
 
     [HttpPost]
-    public IActionResult Crear([FromBody] CrearActualizarAlimentoRequest request)
+    public IActionResult Crear([FromBody] AlimentoRequest req)
     {
-        var resultado = store.CrearAlimento(request);
-        return this.ToActionResult(resultado, nameof(ObtenerPorId), new { id = resultado.Valor?.Id });
+        var r = store.CrearAlimento(req);
+        return this.ToActionResult(r, nameof(ObtenerPorId), new { id = r.Valor?.Id });
     }
 
     [HttpPut("{id:int}")]
-    public IActionResult Actualizar(int id, [FromBody] CrearActualizarAlimentoRequest request)
-    {
-        var resultado = store.ActualizarAlimento(id, request);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult Actualizar(int id, [FromBody] AlimentoRequest req) => this.ToActionResult(store.ActualizarAlimento(id, req));
 
     [HttpPatch("{id:int}/disponibilidad")]
-    public IActionResult ActualizarDisponibilidad(int id, [FromBody] ActualizarDisponibilidadRequest request)
-    {
-        var resultado = store.ActualizarDisponibilidad(id, request);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult ActualizarDisponibilidad(int id, [FromBody] DisponibilidadRequest req) => this.ToActionResult(store.ActualizarDisponibilidad(id, req));
 
     [HttpDelete("{id:int}")]
-    public IActionResult Eliminar(int id)
-    {
-        var resultado = store.EliminarAlimento(id);
-        return this.ToActionResult(resultado);
-    }
+    public IActionResult Eliminar(int id) => this.ToActionResult(store.EliminarAlimento(id));
 }

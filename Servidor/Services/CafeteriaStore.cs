@@ -1,15 +1,13 @@
 using System.Text.Json;
-using Servidor.Models;
+using Compartido;
 
 namespace Servidor.Services;
 
-public sealed record OperationResult<T>(bool Exito, int StatusCode, T? Valor, ErrorResponse? Error)
+public sealed record ApiResult<T>(bool Ok, int StatusCode, T? Valor, ErrorResponse? Error)
 {
-    public static OperationResult<T> Ok(T valor) => new(true, StatusCodes.Status200OK, valor, null);
-    public static OperationResult<T> Created(T valor) => new(true, StatusCodes.Status201Created, valor, null);
-    public static OperationResult<T> NoContent() => new(true, StatusCodes.Status204NoContent, default, null);
-    public static OperationResult<T> Fail(int code, string codigo, string msg) =>
-        new(false, code, default, new ErrorResponse { Codigo = codigo, Mensaje = msg });
+    public static ApiResult<T> Success(T valor, int code = 200) => new(true, code, valor, null);
+    public static ApiResult<T> NoContent() => new(true, 204, default, null);
+    public static ApiResult<T> Fail(int code, string codigo, string msg) => new(false, code, default, new ErrorResponse(codigo, msg));
 }
 
 public sealed class CafeteriaStore
@@ -17,10 +15,8 @@ public sealed class CafeteriaStore
     private readonly object _sync = new();
     private readonly string _archivoDatos;
     private readonly ILogger<CafeteriaStore> _logger;
-    private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
-
-    private int _nextAlimentoId = 1;
-    private int _nextPedidoId = 1;
+    private readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    private int _nextAlimentoId = 1, _nextPedidoId = 1;
     private readonly List<Alimento> _alimentos = [];
     private readonly List<Pedido> _pedidos = [];
 
@@ -31,319 +27,156 @@ public sealed class CafeteriaStore
         CargarOInicializar();
     }
 
-    public SaludResponse ObtenerSalud()
-    {
-        lock (_sync)
-        {
-            return new SaludResponse
-            {
-                FechaUtc = DateTime.UtcNow,
-                TotalAlimentos = _alimentos.Count,
-                AlimentosDisponibles = _alimentos.Count(a => a.Disponible && a.Stock > 0),
-                TotalPedidos = _pedidos.Count,
-                PedidosPendientes = _pedidos.Count(p => p.Estado == EstadoPedido.Pendiente),
-                PedidosEnPreparacion = _pedidos.Count(p => p.Estado == EstadoPedido.EnPreparacion),
-                PedidosListos = _pedidos.Count(p => p.Estado == EstadoPedido.Listo)
-            };
-        }
-    }
+    public SaludResponse ObtenerSalud() { lock (_sync) return new("100CIA café · UNEATLÁNTICO", "Operativo", DateTime.UtcNow, _alimentos.Count, _alimentos.Count(a => a.SePuedePedir), _pedidos.Count, _pedidos.Count(p => p.Estado == EstadoPedido.Pendiente), _pedidos.Count(p => p.Estado == EstadoPedido.EnPreparacion), _pedidos.Count(p => p.Estado == EstadoPedido.Listo)); }
 
     public List<Alimento> ObtenerAlimentos(string? categoria = null, bool? soloDisponibles = null, string? busqueda = null)
     {
         lock (_sync)
         {
             IEnumerable<Alimento> q = _alimentos;
-            if (!string.IsNullOrWhiteSpace(categoria) && !categoria.Equals("Todas", StringComparison.OrdinalIgnoreCase))
-                q = q.Where(a => a.Categoria.Equals(categoria.Trim(), StringComparison.OrdinalIgnoreCase));
-
-            if (soloDisponibles == true) q = q.Where(a => a.Disponible && a.Stock > 0);
-            else if (soloDisponibles == false) q = q.Where(a => !a.Disponible || a.Stock <= 0);
-
-            if (!string.IsNullOrWhiteSpace(busqueda))
-            {
-                var t = busqueda.Trim();
-                q = q.Where(a =>
-                    a.Nombre.Contains(t, StringComparison.OrdinalIgnoreCase) ||
-                    a.Descripcion.Contains(t, StringComparison.OrdinalIgnoreCase) ||
-                    a.Categoria.Contains(t, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return q.OrderBy(a => a.Categoria, StringComparer.OrdinalIgnoreCase)
-                    .ThenBy(a => a.Nombre, StringComparer.OrdinalIgnoreCase)
-                    .Select(a => a.Clonar())
-                    .ToList();
+            if (!string.IsNullOrWhiteSpace(categoria) && !categoria.Equals("Todas", StringComparison.OrdinalIgnoreCase)) q = q.Where(a => a.Categoria.Equals(categoria.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (soloDisponibles.HasValue) q = q.Where(a => a.SePuedePedir == soloDisponibles.Value);
+            if (!string.IsNullOrWhiteSpace(busqueda)) q = q.Where(a => a.Nombre.Contains(busqueda.Trim(), StringComparison.OrdinalIgnoreCase) || a.Descripcion.Contains(busqueda.Trim(), StringComparison.OrdinalIgnoreCase));
+            return q.Select(a => a.Clonar()).ToList();
         }
     }
 
-    public OperationResult<Alimento> ObtenerAlimentoPorId(int id)
-    {
-        lock (_sync)
-        {
-            var alimento = _alimentos.FirstOrDefault(a => a.Id == id);
-            return alimento is null
-                ? Fail404<Alimento>($"No existe ningún alimento con Id {id}.", "ALIMENTO_NO_ENCONTRADO")
-                : OperationResult<Alimento>.Ok(alimento.Clonar());
-        }
-    }
+    public ApiResult<Alimento> ObtenerAlimentoPorId(int id) { lock (_sync) return _alimentos.FirstOrDefault(a => a.Id == id) is { } a ? ApiResult<Alimento>.Success(a.Clonar()) : ApiResult<Alimento>.Fail(404, "ALIMENTO_NO_ENCONTRADO", $"No existe alimento Id {id}."); }
 
-    public OperationResult<Alimento> CrearAlimento(CrearActualizarAlimentoRequest req)
+    public ApiResult<Alimento> CrearAlimento(AlimentoRequest req)
     {
         if (ValidarAlimento(req) is { } err) return err;
-
         lock (_sync)
         {
             var nombre = req.Nombre.Trim();
-            if (_alimentos.Any(a => a.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase)))
-                return Fail409<Alimento>("ALIMENTO_DUPLICADO", $"Ya existe un alimento llamado '{nombre}'.");
-
-            var nuevo = new Alimento
-            {
-                Id = _nextAlimentoId++,
-                Nombre = nombre,
-                Categoria = req.Categoria.Trim(),
-                Descripcion = req.Descripcion?.Trim() ?? string.Empty,
-                Precio = Redondear(req.Precio),
-                Stock = req.Stock,
-                Disponible = req.Disponible,
-                FechaActualizacionUtc = DateTime.UtcNow
-            };
-            _alimentos.Add(nuevo);
-            GuardarDatos();
-            return OperationResult<Alimento>.Created(nuevo.Clonar());
+            if (_alimentos.Any(a => a.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase))) return ApiResult<Alimento>.Fail(409, "ALIMENTO_DUPLICADO", $"Ya existe '{nombre}'.");
+            var nuevo = new Alimento { Id = _nextAlimentoId++, Nombre = nombre, Categoria = req.Categoria.Trim(), Descripcion = req.Descripcion?.Trim() ?? "", Precio = Redondear(req.Precio), Stock = req.Stock, Disponible = req.Disponible, FechaActualizacionUtc = DateTime.UtcNow };
+            _alimentos.Add(nuevo); Guardar();
+            return ApiResult<Alimento>.Success(nuevo.Clonar(), 201);
         }
     }
 
-    public OperationResult<Alimento> ActualizarAlimento(int id, CrearActualizarAlimentoRequest req)
+    public ApiResult<Alimento> ActualizarAlimento(int id, AlimentoRequest req)
     {
         if (ValidarAlimento(req) is { } err) return err;
-
         lock (_sync)
         {
-            var alimento = _alimentos.FirstOrDefault(a => a.Id == id);
-            if (alimento is null) return Fail404<Alimento>($"No existe ningún alimento con Id {id}.", "ALIMENTO_NO_ENCONTRADO");
-
+            var a = _alimentos.FirstOrDefault(x => x.Id == id);
+            if (a is null) return ApiResult<Alimento>.Fail(404, "ALIMENTO_NO_ENCONTRADO", $"No existe alimento Id {id}.");
             var nombre = req.Nombre.Trim();
-            if (_alimentos.Any(a => a.Id != id && a.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase)))
-                return Fail409<Alimento>("ALIMENTO_DUPLICADO", $"Ya existe otro alimento llamado '{nombre}'.");
-
-            alimento.Nombre = nombre;
-            alimento.Categoria = req.Categoria.Trim();
-            alimento.Descripcion = req.Descripcion?.Trim() ?? string.Empty;
-            alimento.Precio = Redondear(req.Precio);
-            alimento.Stock = req.Stock;
-            alimento.Disponible = req.Disponible;
-            alimento.FechaActualizacionUtc = DateTime.UtcNow;
-
-            GuardarDatos();
-            return OperationResult<Alimento>.Ok(alimento.Clonar());
+            if (_alimentos.Any(x => x.Id != id && x.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase))) return ApiResult<Alimento>.Fail(409, "ALIMENTO_DUPLICADO", $"Ya existe '{nombre}'.");
+            a.Nombre = nombre; a.Categoria = req.Categoria.Trim(); a.Descripcion = req.Descripcion?.Trim() ?? ""; a.Precio = Redondear(req.Precio); a.Stock = req.Stock; a.Disponible = req.Disponible; a.FechaActualizacionUtc = DateTime.UtcNow;
+            Guardar();
+            return ApiResult<Alimento>.Success(a.Clonar());
         }
     }
 
-    public OperationResult<Alimento> ActualizarDisponibilidad(int id, ActualizarDisponibilidadRequest req)
+    public ApiResult<Alimento> ActualizarDisponibilidad(int id, DisponibilidadRequest req)
     {
-        if (req.Stock < 0) return Fail400<Alimento>("STOCK_INVALIDO", "El stock no puede ser negativo.");
-
+        if (req.Stock < 0) return ApiResult<Alimento>.Fail(400, "STOCK_INVALIDO", "El stock no puede ser negativo.");
         lock (_sync)
         {
-            var alimento = _alimentos.FirstOrDefault(a => a.Id == id);
-            if (alimento is null) return Fail404<Alimento>($"No existe ningún alimento con Id {id}.", "ALIMENTO_NO_ENCONTRADO");
-
-            alimento.Disponible = req.Disponible;
-            if (req.Stock.HasValue) alimento.Stock = req.Stock.Value;
-            alimento.FechaActualizacionUtc = DateTime.UtcNow;
-
-            GuardarDatos();
-            return OperationResult<Alimento>.Ok(alimento.Clonar());
+            var a = _alimentos.FirstOrDefault(x => x.Id == id);
+            if (a is null) return ApiResult<Alimento>.Fail(404, "ALIMENTO_NO_ENCONTRADO", $"No existe alimento Id {id}.");
+            a.Disponible = req.Disponible; if (req.Stock.HasValue) a.Stock = req.Stock.Value; a.FechaActualizacionUtc = DateTime.UtcNow;
+            Guardar();
+            return ApiResult<Alimento>.Success(a.Clonar());
         }
     }
 
-    public OperationResult<bool> EliminarAlimento(int id)
+    public ApiResult<bool> EliminarAlimento(int id)
     {
         lock (_sync)
         {
             var idx = _alimentos.FindIndex(a => a.Id == id);
-            if (idx < 0) return Fail404<bool>($"No existe ningún alimento con Id {id}.", "ALIMENTO_NO_ENCONTRADO");
-            _alimentos.RemoveAt(idx);
-            GuardarDatos();
-            return OperationResult<bool>.NoContent();
+            if (idx < 0) return ApiResult<bool>.Fail(404, "ALIMENTO_NO_ENCONTRADO", $"No existe alimento Id {id}.");
+            _alimentos.RemoveAt(idx); Guardar();
+            return ApiResult<bool>.NoContent();
         }
     }
 
-    public OperationResult<List<Pedido>> ObtenerPedidos(string? estado = null, string? tipoCliente = null, string? nombreCliente = null)
+    public ApiResult<List<Pedido>> ObtenerPedidos(string? estado = null, string? tipoCliente = null)
     {
         lock (_sync)
         {
             IEnumerable<Pedido> q = _pedidos;
             if (!string.IsNullOrWhiteSpace(estado) && !estado.Equals("Todos", StringComparison.OrdinalIgnoreCase))
             {
-                if (estado.Equals("Activos", StringComparison.OrdinalIgnoreCase))
-                {
-                    q = q.Where(p => EstadoPedido.EsActivo(p.Estado));
-                }
-                else
-                {
-                    var est = EstadoPedido.Normalizar(estado);
-                    if (est is null)
-                        return Fail400<List<Pedido>>("ESTADO_INVALIDO", $"Estado '{estado}' no reconocido. Valores válidos: Pendiente, EnPreparacion, Listo, Entregado, Cancelado, Activos.");
-                    q = q.Where(p => p.Estado == est);
-                }
+                if (estado.Equals("Activos", StringComparison.OrdinalIgnoreCase)) q = q.Where(p => EstadoPedido.EsActivo(p.Estado));
+                else if (EstadoPedido.Normalizar(estado) is { } est) q = q.Where(p => p.Estado == est);
+                else return ApiResult<List<Pedido>>.Fail(400, "ESTADO_INVALIDO", $"Estado '{estado}' no válido.");
             }
-
             if (!string.IsNullOrWhiteSpace(tipoCliente) && !tipoCliente.Equals("Todos", StringComparison.OrdinalIgnoreCase))
             {
-                var tipo = TipoCliente.Normalizar(tipoCliente);
-                if (tipo is null)
-                    return Fail400<List<Pedido>>("TIPO_CLIENTE_INVALIDO", $"Tipo de cliente '{tipoCliente}' no válido. Valores válidos: Alumno, Profesor.");
-                q = q.Where(p => p.TipoCliente == tipo);
+                if (TipoCliente.Normalizar(tipoCliente) is { } t) q = q.Where(p => p.TipoCliente == t);
+                else return ApiResult<List<Pedido>>.Fail(400, "TIPO_INVALIDO", $"Tipo '{tipoCliente}' no válido.");
             }
-
-            if (!string.IsNullOrWhiteSpace(nombreCliente))
-            {
-                var filtro = nombreCliente.Trim();
-                q = q.Where(p =>
-                    p.NombreCliente.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
-                    p.NumeroTicket.Contains(filtro, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return OperationResult<List<Pedido>>.Ok(
-                q.OrderByDescending(p => p.FechaCreacionUtc).ThenByDescending(p => p.Id).Select(p => p.Clonar()).ToList());
+            return ApiResult<List<Pedido>>.Success(q.OrderByDescending(p => p.Id).Select(p => p.Clonar()).ToList());
         }
     }
 
-    public OperationResult<Pedido> ObtenerPedidoPorId(int id)
+    public ApiResult<Pedido> ObtenerPedidoPorId(int id) { lock (_sync) return _pedidos.FirstOrDefault(p => p.Id == id) is { } p ? ApiResult<Pedido>.Success(p.Clonar()) : ApiResult<Pedido>.Fail(404, "PEDIDO_NO_ENCONTRADO", $"No existe pedido Id {id}."); }
+
+    public ApiResult<Pedido> CrearPedido(CrearPedidoRequest req)
     {
+        if (string.IsNullOrWhiteSpace(req.NombreCliente)) return ApiResult<Pedido>.Fail(400, "NOMBRE_REQUERIDO", "Nombre obligatorio.");
+        if (TipoCliente.Normalizar(req.TipoCliente) is not { } tipo) return ApiResult<Pedido>.Fail(400, "TIPO_INVALIDO", "El tipo debe ser 'Alumno' o 'Profesor'.");
+        if (req.Items is not { Count: > 0 } || req.Items.Any(i => i.AlimentoId <= 0 || i.Cantidad <= 0)) return ApiResult<Pedido>.Fail(400, "ITEMS_INVALIDOS", "Incluye al menos un alimento con cantidad positiva.");
+
+        var agrupados = req.Items.GroupBy(i => i.AlimentoId).Select(g => (Id: g.Key, Cant: g.Sum(x => x.Cantidad))).ToList();
         lock (_sync)
         {
-            var pedido = _pedidos.FirstOrDefault(p => p.Id == id);
-            return pedido is null
-                ? Fail404<Pedido>($"No existe ningún pedido con Id {id}.", "PEDIDO_NO_ENCONTRADO")
-                : OperationResult<Pedido>.Ok(pedido.Clonar());
-        }
-    }
-
-    public OperationResult<Pedido> CrearPedido(CrearPedidoRequest req)
-    {
-        if (string.IsNullOrWhiteSpace(req.NombreCliente))
-            return Fail400<Pedido>("NOMBRE_REQUERIDO", "El nombre del alumno o profesor es obligatorio.");
-
-        var tipo = TipoCliente.Normalizar(req.TipoCliente);
-        if (tipo is null)
-            return Fail400<Pedido>("TIPO_CLIENTE_INVALIDO", "El tipo de cliente debe ser 'Alumno' o 'Profesor'.");
-
-        if (req.Items is null || req.Items.Count == 0)
-            return Fail400<Pedido>("PEDIDO_VACIO", "El pedido debe incluir al menos un alimento.");
-
-        if (req.Items.Any(i => i.AlimentoId <= 0 || i.Cantidad <= 0))
-            return Fail400<Pedido>("CANTIDAD_INVALIDA", "Todos los artículos deben tener un AlimentoId válido y una cantidad mayor que cero.");
-
-        var agrupados = req.Items.GroupBy(i => i.AlimentoId).Select(g => (AlimentoId: g.Key, Cantidad: g.Sum(x => x.Cantidad))).ToList();
-
-        lock (_sync)
-        {
-            var reservas = new List<(Alimento Alimento, int Cantidad)>();
+            var reservas = new List<(Alimento Alim, int Cant)>();
             foreach (var item in agrupados)
             {
-                var alim = _alimentos.FirstOrDefault(a => a.Id == item.AlimentoId);
-                if (alim is null) return Fail404<Pedido>($"El alimento con Id {item.AlimentoId} no existe en la carta.", "ALIMENTO_NO_ENCONTRADO");
-                if (!alim.Disponible) return Fail409<Pedido>("ALIMENTO_NO_DISPONIBLE", $"El alimento '{alim.Nombre}' no está disponible en este momento.");
-                if (alim.Stock < item.Cantidad)
-                    return Fail409<Pedido>("STOCK_INSUFICIENTE", $"Stock insuficiente para '{alim.Nombre}'. Disponible: {alim.Stock}, solicitado: {item.Cantidad}.");
-                reservas.Add((alim, item.Cantidad));
+                var a = _alimentos.FirstOrDefault(x => x.Id == item.Id);
+                if (a is null) return ApiResult<Pedido>.Fail(404, "ALIMENTO_NO_ENCONTRADO", $"Alimento Id {item.Id} no existe.");
+                if (!a.Disponible) return ApiResult<Pedido>.Fail(409, "NO_DISPONIBLE", $"'{a.Nombre}' no está disponible.");
+                if (a.Stock < item.Cant) return ApiResult<Pedido>.Fail(409, "SIN_STOCK", $"Stock insuficiente para '{a.Nombre}' (disp: {a.Stock}).");
+                reservas.Add((a, item.Cant));
             }
-
             var ahora = DateTime.UtcNow;
-            var lineas = reservas.Select(r =>
-            {
-                r.Alimento.Stock -= r.Cantidad;
-                r.Alimento.FechaActualizacionUtc = ahora;
-                return new LineaPedido
-                {
-                    AlimentoId = r.Alimento.Id,
-                    NombreAlimento = r.Alimento.Nombre,
-                    Cantidad = r.Cantidad,
-                    PrecioUnitario = r.Alimento.Precio,
-                    Subtotal = Redondear(r.Alimento.Precio * r.Cantidad)
-                };
-            }).ToList();
-
+            var lineas = reservas.Select(r => { r.Alim.Stock -= r.Cant; r.Alim.FechaActualizacionUtc = ahora; return new LineaPedido { AlimentoId = r.Alim.Id, NombreAlimento = r.Alim.Nombre, Cantidad = r.Cant, PrecioUnitario = r.Alim.Precio, Subtotal = Redondear(r.Alim.Precio * r.Cant) }; }).ToList();
             var id = _nextPedidoId++;
-            var pedido = new Pedido
-            {
-                Id = id,
-                NumeroTicket = $"PED-{id:D4}",
-                NombreCliente = req.NombreCliente.Trim(),
-                TipoCliente = tipo,
-                Identificador = string.IsNullOrWhiteSpace(req.Identificador) ? null : req.Identificador.Trim(),
-                Notas = string.IsNullOrWhiteSpace(req.Notas) ? null : req.Notas.Trim(),
-                Estado = EstadoPedido.Pendiente,
-                FechaCreacionUtc = ahora,
-                FechaActualizacionUtc = ahora,
-                Items = lineas,
-                Total = Redondear(lineas.Sum(l => l.Subtotal))
-            };
-
-            _pedidos.Add(pedido);
-            GuardarDatos();
-            return OperationResult<Pedido>.Created(pedido.Clonar());
+            var pedido = new Pedido { Id = id, NumeroTicket = $"PED-{id:D4}", NombreCliente = req.NombreCliente.Trim(), TipoCliente = tipo, Identificador = string.IsNullOrWhiteSpace(req.Identificador) ? null : req.Identificador.Trim(), Notas = string.IsNullOrWhiteSpace(req.Notas) ? null : req.Notas.Trim(), Estado = EstadoPedido.Pendiente, FechaCreacionUtc = ahora, FechaActualizacionUtc = ahora, Items = lineas, Total = Redondear(lineas.Sum(l => l.Subtotal)) };
+            _pedidos.Add(pedido); Guardar();
+            return ApiResult<Pedido>.Success(pedido.Clonar(), 201);
         }
     }
 
-    public OperationResult<Pedido> ActualizarEstadoPedido(int id, ActualizarEstadoPedidoRequest req)
+    public ApiResult<Pedido> ActualizarEstadoPedido(int id, ActualizarEstadoRequest req)
     {
-        var nuevoEstado = EstadoPedido.Normalizar(req.Estado);
-        if (nuevoEstado is null)
-            return Fail400<Pedido>("ESTADO_INVALIDO", "Estado no válido. Valores permitidos: Pendiente, EnPreparacion, Listo, Entregado, Cancelado.");
-
+        if (EstadoPedido.Normalizar(req.Estado) is not { } estado) return ApiResult<Pedido>.Fail(400, "ESTADO_INVALIDO", "Estado no válido.");
         lock (_sync)
         {
-            var pedido = _pedidos.FirstOrDefault(p => p.Id == id);
-            if (pedido is null) return Fail404<Pedido>($"No existe ningún pedido con Id {id}.", "PEDIDO_NO_ENCONTRADO");
-            if (pedido.Estado == nuevoEstado) return OperationResult<Pedido>.Ok(pedido.Clonar());
-            if (EstadoPedido.EsTerminal(pedido.Estado))
-                return Fail409<Pedido>("TRANSICION_NO_PERMITIDA", $"El pedido {pedido.NumeroTicket} ya está en estado '{pedido.Estado}' y no puede modificarse.");
-
+            var p = _pedidos.FirstOrDefault(x => x.Id == id);
+            if (p is null) return ApiResult<Pedido>.Fail(404, "PEDIDO_NO_ENCONTRADO", $"No existe pedido Id {id}.");
+            if (p.Estado == estado) return ApiResult<Pedido>.Success(p.Clonar());
+            if (EstadoPedido.EsTerminal(p.Estado)) return ApiResult<Pedido>.Fail(409, "ESTADO_FINAL", $"El pedido {p.NumeroTicket} ya está '{p.Estado}'.");
             var ahora = DateTime.UtcNow;
-            if (nuevoEstado == EstadoPedido.Cancelado) RestaurarStock(pedido, ahora);
-            pedido.Estado = nuevoEstado;
-            pedido.FechaActualizacionUtc = ahora;
-            GuardarDatos();
-            return OperationResult<Pedido>.Ok(pedido.Clonar());
+            if (estado == EstadoPedido.Cancelado) RestaurarStock(p, ahora);
+            p.Estado = estado; p.FechaActualizacionUtc = ahora; Guardar();
+            return ApiResult<Pedido>.Success(p.Clonar());
         }
     }
 
-    public OperationResult<bool> EliminarPedido(int id)
+    public ApiResult<bool> EliminarPedido(int id)
     {
         lock (_sync)
         {
             var idx = _pedidos.FindIndex(p => p.Id == id);
-            if (idx < 0) return Fail404<bool>($"No existe ningún pedido con Id {id}.", "PEDIDO_NO_ENCONTRADO");
+            if (idx < 0) return ApiResult<bool>.Fail(404, "PEDIDO_NO_ENCONTRADO", $"No existe pedido Id {id}.");
             if (EstadoPedido.EsActivo(_pedidos[idx].Estado)) RestaurarStock(_pedidos[idx], DateTime.UtcNow);
-            _pedidos.RemoveAt(idx);
-            GuardarDatos();
-            return OperationResult<bool>.NoContent();
+            _pedidos.RemoveAt(idx); Guardar();
+            return ApiResult<bool>.NoContent();
         }
     }
 
-    private static OperationResult<Alimento>? ValidarAlimento(CrearActualizarAlimentoRequest req)
-    {
-        if (string.IsNullOrWhiteSpace(req.Nombre)) return Fail400<Alimento>("NOMBRE_REQUERIDO", "El nombre del alimento es obligatorio.");
-        if (string.IsNullOrWhiteSpace(req.Categoria)) return Fail400<Alimento>("CATEGORIA_REQUERIDA", "La categoría del alimento es obligatoria.");
-        if (req.Precio < 0) return Fail400<Alimento>("PRECIO_INVALIDO", "El precio no puede ser negativo.");
-        if (req.Stock < 0) return Fail400<Alimento>("STOCK_INVALIDO", "El stock no puede ser negativo.");
-        return null;
-    }
+    private void RestaurarStock(Pedido ped, DateTime ahora) { foreach (var item in ped.Items) if (_alimentos.FirstOrDefault(a => a.Id == item.AlimentoId) is { } a) { a.Stock += item.Cantidad; a.FechaActualizacionUtc = ahora; } }
 
-    private void RestaurarStock(Pedido pedido, DateTime ahora)
-    {
-        foreach (var item in pedido.Items)
-        {
-            if (_alimentos.FirstOrDefault(a => a.Id == item.AlimentoId) is { } alimento)
-            {
-                alimento.Stock += item.Cantidad;
-                alimento.FechaActualizacionUtc = ahora;
-            }
-        }
-    }
+    private static ApiResult<Alimento>? ValidarAlimento(AlimentoRequest r) =>
+        string.IsNullOrWhiteSpace(r.Nombre) || string.IsNullOrWhiteSpace(r.Categoria) || r.Precio < 0 || r.Stock < 0
+            ? ApiResult<Alimento>.Fail(400, "DATOS_INVALIDOS", "Nombre y categoría obligatorios; precio y stock >= 0.") : null;
 
     private void CargarOInicializar()
     {
@@ -353,101 +186,60 @@ public sealed class CafeteriaStore
             {
                 try
                 {
-                    var estado = JsonSerializer.Deserialize<PersistedState>(File.ReadAllText(_archivoDatos), _jsonOptions);
-                    if (estado is { Alimentos.Count: > 0 })
-                    {
-                        _alimentos.AddRange(estado.Alimentos);
-                        _pedidos.AddRange(estado.Pedidos);
-                        _nextAlimentoId = Math.Max(estado.NextAlimentoId, _alimentos.Max(a => a.Id) + 1);
-                        _nextPedidoId = Math.Max(estado.NextPedidoId, _pedidos.DefaultIfEmpty().Max(p => p?.Id ?? 0) + 1);
-                        return;
-                    }
+                    var estado = JsonSerializer.Deserialize<PersistedState>(File.ReadAllText(_archivoDatos), _json);
+                    if (estado is { Alimentos.Count: > 0 }) { _alimentos.AddRange(estado.Alimentos); _pedidos.AddRange(estado.Pedidos); _nextAlimentoId = Math.Max(estado.NextAlimentoId, _alimentos.Max(a => a.Id) + 1); _nextPedidoId = Math.Max(estado.NextPedidoId, _pedidos.DefaultIfEmpty().Max(p => p?.Id ?? 0) + 1); return; }
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Error leyendo {Archivo}; se sembrarán datos iniciales.", _archivoDatos);
-                }
+                catch (Exception ex) { _logger.LogWarning(ex, "Error leyendo {Archivo}; se sembrará carta inicial.", _archivoDatos); }
             }
-
-            SembrarAlimentosIniciales();
-            GuardarDatos();
+            SembrarCartaOficial(); Guardar();
         }
     }
 
-    private void SembrarAlimentosIniciales()
+    private void SembrarCartaOficial()
     {
         var ahora = DateTime.UtcNow;
-        var iniciales = new (string Nombre, string Cat, string Desc, decimal Precio, int Stock)[]
-        {
-            ("Ensalada 100CIA", "Ensaladas", "Lechuga con tomate, cebolla, bonito y huevo cocido", 7.00m, 20),
-            ("Ensalada de Pollo", "Ensaladas", "Lechuga, tomate, cebolla crujiente, pollo a la plancha y salsa César", 7.60m, 20),
-            ("Ensalada de Pasta", "Ensaladas", "Pasta, atún, huevo cocido, aceitunas, tomate y mahonesa", 7.50m, 20),
-
-            ("Hamburguesa Completa", "Hamburguesas", "Lechuga, tomate, cebolla caramelizada y queso de nata (con patatas fritas)", 7.60m, 20),
-            ("Hamburguesa Beicon-Cheddar", "Hamburguesas", "Beicon, queso cheddar y cebolla crujiente (con patatas fritas)", 7.90m, 20),
-            ("Hamburguesa Pulled Pork", "Hamburguesas", "Pulled pork con doble queso y cebolla roja encurtida (con patatas fritas)", 8.30m, 18),
-            ("Hamburguesa Tex-Mex", "Hamburguesas", "Compota de jalapeños, salsa BBQ y queso blanco (con patatas fritas)", 7.80m, 18),
-            ("Hamburguesa Pollo Crujiente", "Hamburguesas", "Dos filetes de pollo crujiente, lechuga, tomate y salsa César (con patatas fritas)", 8.30m, 18),
-            ("Suplemento Doble de Carne", "Hamburguesas", "Haz tu hamburguesa doble de carne", 3.95m, 30),
-
-            ("Bocadillo Beicon Queso", "Bocadillos", "Beicon a la plancha con queso fundido", 6.00m, 25),
-            ("Bocadillo Lomo Plancha y Queso", "Bocadillos", "Lomo a la plancha con queso fundido", 7.00m, 25),
-            ("Bocadillo Tortilla de Patata", "Bocadillos", "Bocadillo de tortilla de patata casera", 5.80m, 25),
-            ("Bocadillo Pollo y Beicon", "Bocadillos", "Pechuga de pollo a la plancha con beicon", 7.80m, 22),
-            ("Bocadillo Tortilla Francesa, Jamón York y Queso", "Bocadillos", "Tortilla francesa con jamón york y queso", 6.50m, 22),
-            ("Bocadillo Cubano", "Bocadillos", "Carne de cerdo asada, pepinillo, mostaza, queso, jamón york y adobo cubano", 7.10m, 18),
-
-            ("Sándwich 100CIA", "Sándwiches", "Queso, beicon, jamón york, huevo, lechuga y tomate (con patatas fritas)", 6.95m, 22),
-            ("Sándwich California", "Sándwiches", "Lechuga, tomate, mahonesa, jamón york, queso y tortilla francesa (con patatas fritas)", 6.95m, 22),
-            ("Sándwich Habanero", "Sándwiches", "Jamón york, queso, huevo, beicon a la plancha y mostaza (con patatas fritas)", 6.30m, 22),
-            ("Sándwich de Pollo", "Sándwiches", "Pollo a la plancha, jamón cocido, queso, tomate, lechuga y salsa mostaza y miel (con patatas fritas)", 7.30m, 22),
-
-            ("Combinado de Francesa", "Platos combinados", "Tortilla francesa rellena de bonito con patatas fritas y ensalada", 8.00m, 16),
-            ("Combinado de Lomo", "Platos combinados", "Lomo adobado, huevos fritos, patatas y pimientos de Piquillo", 8.50m, 16),
-            ("Combinado de Jamón", "Platos combinados", "Huevos fritos con patatas y jamón serrano", 8.10m, 16),
-            ("Combinado de Huevos, Gulas y Jamón", "Platos combinados", "Huevos fritos con gulas y virutas de jamón serrano", 8.40m, 15),
-            ("Plato de Pasta con Tomate", "Platos combinados", "Pasta con tomate frito casero y queso", 6.50m, 20),
-            ("Wok de Verduras y Pasta", "Platos combinados", "Verduras salteadas al wok con pasta y soja", 7.00m, 18),
-
-            ("Ración de Patatas Fritas", "Raciones de patatas", "Ración de patatas fritas crujientes", 4.00m, 30),
-            ("Ración de Patatas, Cheddar y Beicon", "Raciones de patatas", "Patatas fritas con salsa cheddar y beicon", 4.90m, 25),
-            ("Ración de Patatas con Pulled Pork y Salsa Ranchera", "Raciones de patatas", "Patatas fritas con pulled pork y salsa ranchera", 5.90m, 20),
-
-            ("Combo Sándwich Atlántico", "Combos del Atlántico", "Tortilla francesa, jamón york y queso de nata. Incluye patatas fritas y refresco pequeño o agua", 7.00m, 25),
-            ("Combo Bocadillo Atlántico", "Combos del Atlántico", "Jamón serrano con tomate y aceite de oliva. Incluye patatas fritas y refresco pequeño o agua", 7.00m, 25),
-            ("Combo Hamburguesa Atlántico", "Combos del Atlántico", "Hamburguesa con queso, lechuga y tomate en rodajas. Incluye patatas fritas y refresco pequeño o agua", 7.00m, 25)
-        };
-
-        _alimentos.Clear();
-        _pedidos.Clear();
-        _nextAlimentoId = 1;
-        _nextPedidoId = 1;
-        foreach (var (n, c, d, p, s) in iniciales)
-        {
-            _alimentos.Add(new Alimento { Id = _nextAlimentoId++, Nombre = n, Categoria = c, Descripcion = d, Precio = p, Stock = s, Disponible = true, FechaActualizacionUtc = ahora });
-        }
+        (string N, string C, string D, decimal P, int S)[] carta =
+        [
+            ("ENSALADA 100CIA", "Ensaladas", "Lechuga con tomate, cebolla, bonito, huevo cocido.", 7.00m, 20),
+            ("ENSALADA DE POLLO", "Ensaladas", "Lechuga, tomate, cebolla crujiente y dados de pollo a la plancha, aliñada con salsa César.", 7.60m, 20),
+            ("ENSALADA DE PASTA", "Ensaladas", "Pasta, atún, huevo cocido, aceitunas, tomate y mahonesa.", 7.50m, 20),
+            ("COMPLETA", "Hamburguesas", "Lechuga, tomate, cebolla caramelizada y queso de nata (con patatas fritas).", 7.60m, 20),
+            ("BEICON-CHEDDAR", "Hamburguesas", "Beicon, queso cheddar y cebolla crujiente (con patatas fritas).", 7.90m, 20),
+            ("PULLED PORK", "Hamburguesas", "Pulled pork con doble queso y cebolla roja encurtida (con patatas fritas).", 8.30m, 18),
+            ("TEX-MEX", "Hamburguesas", "Compota de jalapeños, salsa BBQ y queso blanco (con patatas fritas).", 7.80m, 18),
+            ("POLLO CRUJIENTE", "Hamburguesas", "Dos filetes de pollo crujiente, lechuga, tomate y salsa César (con patatas fritas).", 8.30m, 18),
+            ("SUPLEMENTO DOBLE DE CARNE", "Hamburguesas", "Haz tu hamburguesa doble de carne.", 3.95m, 30),
+            ("BEICON QUESO", "Bocadillos", "", 6.00m, 25), ("LOMO PLANCHA Y QUESO", "Bocadillos", "", 7.00m, 25),
+            ("TORTILLA DE PATATA", "Bocadillos", "", 5.80m, 25), ("POLLO Y BEICON", "Bocadillos", "", 7.80m, 22),
+            ("TORTILLA FRANCESA, JAMÓN YORK Y QUESO", "Bocadillos", "", 6.50m, 22),
+            ("CUBANO", "Bocadillos", "Carne de cerdo asada, pepinillo, mostaza, queso, jamón york y adobo cubano.", 7.10m, 18),
+            ("SÁNDWICH 100CIA", "Sándwiches", "Queso, beicon, jamón york, huevo, lechuga y tomate (con patatas fritas).", 6.95m, 22),
+            ("CALIFORNIA", "Sándwiches", "Lechuga, tomate, mahonesa, jamón york, queso y tortilla francesa (con patatas fritas).", 6.95m, 22),
+            ("HABANERO", "Sándwiches", "Jamón york, queso, huevo, beicon a la plancha y mostaza (con patatas fritas).", 6.30m, 22),
+            ("SANDWICH DE POLLO", "Sándwiches", "Pollo a la plancha, jamón cocido, queso, tomate, lechuga y salsa de mostaza y miel (con patatas fritas).", 7.30m, 22),
+            ("COMBINADO DE FRANCESA", "Platos combinados", "Tortilla francesa rellena de bonito acompañada de patatas fritas y ensalada.", 8.00m, 16),
+            ("COMBINADO DE LOMO", "Platos combinados", "Lomo adobado, huevos fritos, patatas y pimientos de Piquillo.", 8.50m, 16),
+            ("COMBINADO DE JAMÓN", "Platos combinados", "Huevos fritos con patatas y jamón serrano.", 8.10m, 16),
+            ("COMBINADO DE HUEVOS, GULAS Y JAMÓN", "Platos combinados", "Huevos fritos con gulas y virutas de jamón serrano.", 8.40m, 15),
+            ("PLATO DE PASTA CON TOMATE", "Platos combinados", "Pasta con tomate frito casero y queso.", 6.50m, 20),
+            ("WOK DE VERDURAS Y PASTA", "Platos combinados", "Verduras salteadas al wok con pasta y soja.", 7.00m, 18),
+            ("RACIÓN DE PATATAS FRITAS", "Raciones de patatas", "", 4.00m, 30),
+            ("RACIÓN DE PATATAS, CHEDDAR Y BEICON", "Raciones de patatas", "", 4.90m, 25),
+            ("RACIÓN DE PATATAS CON PULLED PORK Y SALSA RANCHERA", "Raciones de patatas", "", 5.90m, 20),
+            ("SÁNDWICH ATLÁNTICO", "Combos del Atlántico", "Tortilla francesa, jamón york y queso de nata. Incluye patatas fritas, refresco pequeño o agua.", 7.00m, 25),
+            ("BOCADILLO ATLÁNTICO", "Combos del Atlántico", "De jamón serrano con tomate y aceite de oliva. Incluye patatas fritas, refresco pequeño o agua.", 7.00m, 25),
+            ("HAMBURGUESA ATLÁNTICO", "Combos del Atlántico", "Hamburguesa con queso, lechuga y tomate en rodajas. Incluye patatas fritas, refresco pequeño o agua.", 7.00m, 25)
+        ];
+        _alimentos.Clear(); _pedidos.Clear(); _nextAlimentoId = 1; _nextPedidoId = 1;
+        foreach (var (n, c, d, p, s) in carta) _alimentos.Add(new Alimento { Id = _nextAlimentoId++, Nombre = n, Categoria = c, Descripcion = d, Precio = p, Stock = s, Disponible = true, FechaActualizacionUtc = ahora });
     }
 
-    private void GuardarDatos()
+    private void Guardar()
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(_archivoDatos)!);
-            var json = JsonSerializer.Serialize(new PersistedState(_nextAlimentoId, _nextPedidoId, _alimentos, _pedidos), _jsonOptions);
-            var tmp = _archivoDatos + ".tmp";
-            File.WriteAllText(tmp, json);
-            File.Move(tmp, _archivoDatos, overwrite: true);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Error guardando {Archivo}.", _archivoDatos);
-        }
+        try { Directory.CreateDirectory(Path.GetDirectoryName(_archivoDatos)!); var tmp = _archivoDatos + ".tmp"; File.WriteAllText(tmp, JsonSerializer.Serialize(new PersistedState(_nextAlimentoId, _nextPedidoId, _alimentos, _pedidos), _json)); File.Move(tmp, _archivoDatos, overwrite: true); }
+        catch (Exception ex) { _logger.LogWarning(ex, "Error guardando {Archivo}.", _archivoDatos); }
     }
 
     private static decimal Redondear(decimal v) => Math.Round(v, 2, MidpointRounding.AwayFromZero);
-    private static OperationResult<T> Fail400<T>(string c, string m) => OperationResult<T>.Fail(StatusCodes.Status400BadRequest, c, m);
-    private static OperationResult<T> Fail404<T>(string m, string c) => OperationResult<T>.Fail(StatusCodes.Status404NotFound, c, m);
-    private static OperationResult<T> Fail409<T>(string c, string m) => OperationResult<T>.Fail(StatusCodes.Status409Conflict, c, m);
-
     private sealed record PersistedState(int NextAlimentoId, int NextPedidoId, List<Alimento> Alimentos, List<Pedido> Pedidos);
 }
