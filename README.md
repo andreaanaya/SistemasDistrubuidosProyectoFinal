@@ -21,12 +21,43 @@ El proyecto sigue una **arquitectura Cliente-Servidor orientada a servicios (SOA
 - **Programación asíncrona (Tema 8):** Las llamadas de red en WinForms usan `HttpClient` con `async`/`await` y `Task` para no bloquear el hilo de interfaz gráfica.
 - **Convenciones .NET / WinForms:** Formularios sufijados con `*Frm` (`ClienteFrm`, `PedidosFrm`) y configuración externa en `Servidor/appsettings.json` y variable `CAFETERIA_API_URL`.
 
-## 2. Carta Oficial y Diseño Visual
+## 2. Funcionamiento y diagrama de recorrido
+
+```mermaid
+sequenceDiagram
+    participant C as ClienteFrm (WinForms)
+    participant API as Servidor REST (:5050)
+    participant ST as CafeteriaStore (lock + JSON)
+    participant P as PedidosFrm (Cocina)
+
+    C->>API: GET /api/alimentos (cada 3s)
+    API->>ST: ObtenerAlimentos() [lock + Clonar]
+    ST-->>C: 200 OK + JSON (31 platos)
+
+    Note over C: Usuario elige platos y pulsa "Enviar Pedido"
+    C->>API: POST /api/pedidos (JSON cliente + items)
+    API->>ST: CrearPedido() [lock] -> valida stock -> descuenta -> guarda .tmp + Move
+    ST-->>C: 201 Created + Ticket PED-0001
+
+    Note over P: Timer cada 2s detecta nuevo Max(Id)
+    P->>API: GET /api/salud + GET /api/pedidos
+    API-->>P: 200 OK + PED-0001 (Pendiente) + aviso sonoro
+
+    Note over P: Cocinero pulsa "1. En Preparación" / "2. Listo"
+    P->>API: PATCH /api/pedidos/1/estado {"estado":"Listo"}
+    API->>ST: ActualizarEstadoPedido() [lock]
+    ST-->>P: 200 OK
+
+    C->>API: GET /api/pedidos (pestaña Mis Pedidos)
+    API-->>C: PED-0001 ahora figura "Listo para recoger"
+```
+
+## 3. Carta Oficial y Diseño Visual
 
 La carta inicial (31 productos en 7 categorías: *Ensaladas*, *Hamburguesas*, *Bocadillos*, *Sándwiches*, *Platos combinados*, *Raciones de patatas* y *Combos del Atlántico*) se siembra automáticamente en el primer arranque desde `CafeteriaStore`.
 La interfaz reproduce la carta física de **100CIA café · ATLÁNTICO**: fondo azul hielo degradado (`#DCE8F2` → `#C8D8E6`), tonos azul Atlántico (`#164682`, `#2E5E99`), encabezados manuscritos (`Segoe Print`), nombres en negrita (`Arial Bold`) y descripciones/notas en serif (`Georgia`).
 
-## 3. Endpoints REST del Servidor
+## 4. Endpoints REST del Servidor
 
 | Recurso | Método | Ruta | Uso |
 | :--- | :--- | :--- | :--- |
@@ -43,7 +74,7 @@ La interfaz reproduce la carta física de **100CIA café · ATLÁNTICO**: fondo 
 | Pedidos | `PATCH` | `/api/pedidos/{id}/estado` | Cambia estado (`Pendiente`, `EnPreparacion`, `Listo`, `Entregado`, `Cancelado`) |
 | Pedidos | `DELETE` | `/api/pedidos/{id}` | Elimina un pedido (restaura stock si seguía activo) |
 
-## 4. Cómo Ejecutar y Presentar en Clase
+## 5. Cómo Ejecutar y Presentar en Clase
 
 ### Requisitos
 - **.NET 10 SDK** (o superior) en Windows (para `Servidor` multiplataforma y clientes `WinForms`).
