@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>100CIA café · ATLÁNTICO — Cliente Web REST (Interoperabilidad)</title>
+  <title>100CIA café — Carta y Pedidos</title>
   <style>
     :root {
-      --azul-marino: #0d2c54;
-      --azul-atlantico: #164682;
-      --azul-logo: #2e5e99;
-      --fondo-top: #dce8f2;
-      --fondo-bottom: #c8d8e6;
-      --tarjeta: #eef5fb;
-      --borde: #b0c8de;
-      --texto: #181c22;
-      --texto-sec: #34404e;
-      --verde: #1c7d4c;
-      --rojo: #b93838;
+      --azul-oscuro-1: #071324;
+      --azul-oscuro-2: #0d2240;
+      --azul-oscuro-3: #143663;
+      --azul-acento: #2563eb;
+      --azul-acento-hover: #1d4ed8;
+      --azul-suave: #dbeafe;
+      --tarjeta: rgba(255, 255, 255, 0.95);
+      --borde: rgba(148, 163, 184, 0.35);
+      --texto: #0f172a;
+      --texto-sec: #475569;
+      --verde: #16a34a;
+      --rojo: #dc2626;
     }
 
     * { box-sizing: border-box; }
@@ -26,102 +27,113 @@
       min-height: 100vh;
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--texto);
-      background: linear-gradient(180deg, var(--fondo-top) 0%, var(--fondo-bottom) 100%);
+      background: linear-gradient(160deg, var(--azul-oscuro-1) 0%, var(--azul-oscuro-2) 50%, var(--azul-oscuro-3) 100%);
+      background-attachment: fixed;
       display: flex;
       flex-direction: column;
     }
 
-    /* Cabecera estilo ATLÁNTICO */
+    /* Cabecera minimalista centrada */
     header {
-      background: linear-gradient(90deg, var(--azul-marino) 0%, var(--azul-atlantico) 100%);
+      background: rgba(7, 19, 36, 0.55);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #fff;
-      padding: 12px 22px;
-      border-bottom: 3px solid #78afe1;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
       gap: 14px;
     }
 
     .brand {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 8px;
+      text-align: center;
     }
 
     .logo-100cia {
-      width: 58px;
-      height: 54px;
-      background: var(--azul-logo);
-      border: 1.5px solid #d7e8f8;
+      width: 82px;
+      height: 76px;
+      background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1;
-      font-family: "Arial Black", Arial, sans-serif;
-      font-weight: 900;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      line-height: 1.05;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
-    .logo-100cia span:nth-child(1) { font-size: 13px; }
-    .logo-100cia span:nth-child(2) { font-size: 15px; letter-spacing: 0.5px; }
-    .logo-100cia span:nth-child(3) { font-family: Arial, sans-serif; font-size: 11px; margin-top: 1px; }
+    .logo-100cia span:nth-child(1) { font-size: 18px; letter-spacing: 0.5px; }
+    .logo-100cia span:nth-child(2) { font-size: 18px; letter-spacing: 0.8px; }
+    .logo-100cia span:nth-child(3) { font-family: Georgia, serif; font-style: italic; font-size: 13px; margin-top: 2px; font-weight: 400; }
 
-    .logo-atlantico {
-      background: var(--fondo-top);
-      color: var(--azul-atlantico);
-      border: 1.5px solid var(--azul-logo);
-      padding: 5px 10px;
-      font-family: Cambria, Georgia, serif;
+    .logo-atlantico-curvo {
+      width: 190px;
+      height: 40px;
+      margin-top: -2px;
+      overflow: visible;
+    }
+
+    .logo-atlantico-curvo text {
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 18px;
       font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.6px;
+      letter-spacing: 3px;
+      fill: #e2e8f0;
     }
 
     .brand-titles h1 {
       margin: 0;
-      font-family: "Segoe Print", "Bradley Hand", cursive;
-      font-size: 20px;
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       line-height: 1.15;
-    }
-
-    .brand-titles p {
-      margin: 2px 0 0;
-      font-family: Georgia, serif;
-      font-style: italic;
-      font-size: 12.5px;
-      color: #cce0f5;
     }
 
     .server-bar {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .server-bar label {
-      font-size: 13px;
-      color: #d7e8f8;
+      font-size: 12.5px;
+      color: #cbd5e1;
     }
 
     .server-bar input {
-      padding: 6px 10px;
-      border: 1px solid #90b4d8;
-      border-radius: 4px;
-      width: 195px;
-      font-size: 13px;
+      padding: 5px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      width: 185px;
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--texto);
+      outline: none;
     }
 
     .badge {
-      padding: 6px 12px;
-      border-radius: 4px;
-      font-size: 12.5px;
-      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
       color: #fff;
-      background: #3c5f8a;
+      background: #475569;
     }
     .badge.ok { background: var(--verde); }
     .badge.err { background: var(--rojo); }
@@ -129,51 +141,58 @@
     /* Botones */
     button {
       border: none;
-      border-radius: 4px;
-      padding: 7px 13px;
-      font-weight: 700;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 600;
       font-size: 13px;
       color: #fff;
-      background: var(--azul-logo);
+      background: var(--azul-acento);
       cursor: pointer;
-      transition: filter 0.15s;
+      transition: background 0.15s, transform 0.1s;
     }
-    button:hover:not(:disabled) { filter: brightness(1.1); }
-    button:disabled { background: #8a99a8; cursor: not-allowed; }
-    .btn-primary { background: var(--azul-atlantico); }
+    button:hover:not(:disabled) { background: var(--azul-acento-hover); transform: translateY(-1px); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--azul-acento); }
     .btn-danger { background: var(--rojo); }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
     .btn-muted { background: #64748b; }
-    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-muted:hover:not(:disabled) { background: #475569; }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
 
     /* Navegación por pestañas */
     .tabs {
       display: flex;
-      gap: 6px;
-      padding: 12px 22px 0;
-      border-bottom: 1px solid var(--borde);
-      background: rgba(255, 255, 255, 0.25);
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 22px;
+      background: transparent;
     }
 
     .tab-btn {
-      background: rgba(238, 245, 251, 0.7);
-      color: var(--azul-marino);
-      border: 1px solid var(--borde);
-      border-bottom: none;
-      border-radius: 6px 6px 0 0;
-      padding: 8px 18px;
-      font-weight: 700;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+    }
+    .tab-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      transform: none;
     }
     .tab-btn.active {
-      background: var(--tarjeta);
-      color: var(--azul-atlantico);
-      border-top: 3px solid var(--azul-atlantico);
+      background: #fff;
+      color: var(--azul-oscuro-2);
+      border-color: #fff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
 
     /* Layout principal */
     main {
       flex: 1;
-      padding: 16px 22px;
-      max-width: 1400px;
+      padding: 10px 22px 28px;
+      max-width: 1360px;
       width: 100%;
       margin: 0 auto;
     }
@@ -183,7 +202,7 @@
     .grid-pedido {
       display: grid;
       grid-template-columns: minmax(0, 1.55fr) minmax(320px, 410px);
-      gap: 18px;
+      gap: 22px;
       align-items: start;
     }
 
@@ -191,146 +210,164 @@
       .grid-pedido { grid-template-columns: 1fr; }
     }
 
-    /* Carta física */
+    /* Carta */
     .filtros {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      color: #e2e8f0;
     }
 
-    .filtros input {
-      padding: 7px 10px;
-      border: 1px solid var(--borde);
-      border-radius: 4px;
-      min-width: 190px;
-      background: #fff;
+    .filtros input[type="text"] {
+      padding: 9px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      min-width: 220px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--texto);
+      outline: none;
     }
 
     .cat-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
     .pill {
-      background: rgba(238, 245, 251, 0.85);
-      color: var(--azul-atlantico);
-      border: 1px solid var(--borde);
-      border-radius: 16px;
-      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 14px;
       font-size: 12.5px;
       font-weight: 600;
     }
+    .pill:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
     .pill.active {
-      background: var(--azul-atlantico);
-      color: #fff;
-      border-color: var(--azul-atlantico);
+      background: #fff;
+      color: var(--azul-oscuro-2);
+      border-color: #fff;
     }
 
     .categoria-titulo {
-      font-family: "Segoe Print", "Bradley Hand", cursive;
-      font-size: 23px;
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 24px;
       font-weight: 700;
-      color: var(--azul-atlantico);
-      margin: 18px 0 4px;
-      border-bottom: 1.5px solid rgba(22, 70, 130, 0.2);
-      padding-bottom: 2px;
+      color: #fff;
+      margin: 22px 0 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      padding-bottom: 6px;
     }
 
     .categoria-nota {
       font-family: Georgia, Cambria, serif;
       font-style: italic;
-      font-size: 13px;
-      color: var(--texto-sec);
-      margin: 4px 0 10px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      margin: 4px 0 12px;
     }
 
     .plato-card {
       background: var(--tarjeta);
-      border: 1px solid var(--borde);
-      border-radius: 5px;
-      padding: 10px 14px;
-      margin-bottom: 8px;
-      box-shadow: 0 1px 2px rgba(13, 44, 84, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+    .plato-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
+      border-color: #60a5fa;
+      background: #ffffff;
     }
 
     .plato-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     .plato-nombre {
-      font-family: Arial, "Segoe UI", sans-serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 14.5px;
       color: var(--texto);
       flex: 1;
     }
-    .plato-card.agotado .plato-nombre { color: #7b8794; }
+    .plato-card.agotado .plato-nombre { color: #94a3b8; }
 
     .plato-precio {
-      font-family: Arial, "Segoe UI", sans-serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
       font-weight: 700;
-      font-size: 13.5px;
-      color: var(--azul-marino);
+      font-size: 14.5px;
+      color: var(--azul-oscuro-2);
       white-space: nowrap;
     }
 
     .plato-desc {
-      font-family: Georgia, Cambria, serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
       font-size: 13px;
       color: var(--texto-sec);
-      margin: 5px 0 0 12px;
-      line-height: 1.35;
+      margin: 6px 0 0;
+      line-height: 1.45;
     }
 
     .plato-stock {
       font-size: 11.5px;
-      color: #5b6b7c;
+      color: #64748b;
       margin-left: 8px;
-      font-weight: 400;
+      font-weight: 500;
     }
 
     /* Panel derecho (Tu Pedido) */
     .panel-tarjeta {
       background: var(--tarjeta);
-      border: 1px solid var(--borde);
-      border-radius: 6px;
-      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      border-radius: 20px;
+      padding: 20px;
       position: sticky;
-      top: 14px;
-      box-shadow: 0 3px 10px rgba(13, 44, 84, 0.08);
+      top: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
     }
 
     .panel-tarjeta h2 {
-      margin: 0 0 12px;
-      font-family: "Segoe Print", "Bradley Hand", cursive;
-      font-size: 21px;
-      color: var(--azul-atlantico);
+      margin: 0 0 14px;
+      font-family: Georgia, Cambria, "Times New Roman", serif;
+      font-size: 22px;
+      color: var(--azul-oscuro-2);
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 105px 1fr;
-      gap: 8px 10px;
+      gap: 10px 10px;
       align-items: center;
-      margin-bottom: 14px;
-      font-family: Georgia, serif;
+      margin-bottom: 16px;
+      font-family: "Segoe UI", system-ui, sans-serif;
       font-size: 13.5px;
+      color: var(--texto);
     }
 
     .form-grid input[type="text"] {
       width: 100%;
-      padding: 6px 8px;
-      border: 1px solid var(--borde);
-      border-radius: 4px;
-      font-family: "Segoe UI", sans-serif;
+      padding: 7px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: "Segoe UI", system-ui, sans-serif;
       font-size: 13px;
+      outline: none;
+    }
+    .form-grid input[type="text"]:focus {
+      border-color: var(--azul-acento);
     }
 
     .radios {
@@ -341,34 +378,38 @@
 
     table {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       background: #fff;
-      border: 1px solid var(--borde);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      overflow: hidden;
       font-size: 13px;
     }
 
     th {
-      background: var(--azul-atlantico);
+      background: var(--azul-oscuro-2);
       color: #fff;
       text-align: left;
-      padding: 7px 8px;
+      padding: 9px 10px;
       font-size: 12.5px;
+      font-weight: 600;
     }
 
     td {
-      padding: 7px 8px;
-      border-top: 1px solid #d9e6f2;
+      padding: 8px 10px;
+      border-top: 1px solid #f1f5f9;
     }
 
-    tr:nth-child(even) td { background: #f2f7fc; }
+    tr:nth-child(even) td { background: #f8fafc; }
 
     .text-right { text-align: right; }
     .text-center { text-align: center; }
 
     .carrito-acciones {
       display: flex;
-      gap: 6px;
-      margin: 10px 0;
+      gap: 8px;
+      margin: 12px 0;
       flex-wrap: wrap;
     }
 
@@ -376,49 +417,49 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--borde);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
     }
 
     .total-label {
-      font-family: Arial, sans-serif;
+      font-family: "Segoe UI", system-ui, sans-serif;
       font-size: 18px;
       font-weight: 700;
-      color: var(--azul-marino);
+      color: var(--azul-oscuro-2);
     }
 
     .alerta {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 4px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
       font-size: 13px;
       display: none;
     }
-    .alerta.ok { display: block; background: #d7f4e0; color: #166534; border: 1px solid #86efac; }
+    .alerta.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .alerta.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
     /* Estados de pedidos */
     .estado-pill {
       display: inline-block;
-      padding: 3px 9px;
-      border-radius: 12px;
-      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
       font-size: 12px;
     }
     .est-Pendiente { background: #fef3c7; color: #92400e; }
-    .est-EnPreparacion { background: #dbeafe; color: #164682; }
-    .est-Listo { background: #d7f4e0; color: #166534; }
+    .est-EnPreparacion { background: #dbeafe; color: #1e40af; }
+    .est-Listo { background: #dcfce7; color: #166534; }
     .est-Entregado { background: #e2e8f0; color: #334155; }
     .est-Cancelado { background: #fee2e2; color: #991b1b; }
 
-    /* Footer + Inspector REST para defensa */
+    /* Footer minimalista */
     footer {
-      background: var(--fondo-bottom);
-      border-top: 1px solid var(--borde);
-      padding: 8px 22px;
-      font-size: 12.5px;
-      color: var(--azul-marino);
+      background: rgba(7, 19, 36, 0.55);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 22px;
+      font-size: 12px;
+      color: #94a3b8;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -427,9 +468,10 @@
 
     .rest-log {
       font-family: Consolas, "Courier New", monospace;
-      background: rgba(13, 44, 84, 0.08);
-      padding: 2px 8px;
-      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #cbd5e1;
     }
   </style>
 </head>
@@ -441,11 +483,14 @@
         <span>CIA</span>
         <span>café</span>
       </div>
-      <div class="logo-atlantico">ATLÁNTICO</div>
-      <div class="brand-titles">
-        <h1>100CIA café · ATLÁNTICO</h1>
-        <p>Cliente Web HTML5 / JS (fetch) · Demostración de Interoperabilidad REST</p>
-      </div>
+      <svg class="logo-atlantico-curvo" viewBox="0 0 200 44" aria-label="ATLÁNTICO">
+        <defs>
+          <path id="arcoAtlantico" d="M 16,10 Q 100,42 184,10" />
+        </defs>
+        <text text-anchor="middle">
+          <textPath href="#arcoAtlantico" startOffset="50%">ATLÁNTICO</textPath>
+        </text>
+      </svg>
     </div>
     <div class="server-bar">
       <label for="txtUrl">Servidor REST:</label>
